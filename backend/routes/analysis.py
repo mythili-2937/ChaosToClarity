@@ -1,7 +1,8 @@
+from . import errors
 from fastapi import APIRouter, Header, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 
-from . import pending_router
+from ..services.action_generator import generate
 from .document import COOKIE
 from ..schemas.analysis import Analysis, ActionPlan
 from ..schemas.common import DocumentRef
@@ -9,10 +10,10 @@ from ..schemas.profile import ProfileRequest
 from ..services import ai_analyzer
 
 router = APIRouter()
-pending = pending_router()
 
 
-@router.post("/documents/analyze", description="Set X-Gemini-Consent to yes to send extracted text to Google Gemini.")
+@router.post("/documents/analyze", responses=errors(403, 404, 409, 413, 422, 503),
+             description="Set X-Gemini-Consent to yes to send extracted text to Google Gemini.")
 async def analyze(body: DocumentRef, request: Request, response: Response,
                   x_gemini_consent: str = Header(default="")) -> Analysis:
     store = request.app.state.documents
@@ -35,9 +36,12 @@ async def analyze(body: DocumentRef, request: Request, response: Response,
         record.analyzing = False
 
 
-@pending.post("/action-plan/generate", summary="Personalised action planning")
-def generate(body: ProfileRequest) -> ActionPlan:
-    ...
-
-
-router.include_router(pending)
+@router.post("/action-plan/generate", responses=errors(403, 404, 409, 413, 422),
+             description="Recompute eligibility using the current profile and cached analysis.",
+             summary="Generate a personalised action plan")
+async def action_plan(body: ProfileRequest, request: Request, response: Response) -> ActionPlan:
+    record = request.app.state.documents.get(body.document_id, request.cookies.get(COOKIE))
+    if record.analysis is None:
+        raise HTTPException(409)
+    response.headers["Cache-Control"] = "no-store"
+    return generate(record.analysis, body.profile)

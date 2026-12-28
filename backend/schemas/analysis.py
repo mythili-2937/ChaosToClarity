@@ -18,14 +18,23 @@ class Requirement(BaseModel):
     evidence_ids: list[str] = Field(min_length=1)
 
 
+class Finding(BaseModel):
+    text: str
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class Deadline(Finding):
+    date_value: date | None = None
+
+
 class Analysis(DocumentResponse):
     document_type: str
     title: str
     summary: str
     requirements: list[Requirement]
-    hidden_conditions: list[JsonValue]
-    deadlines: list[JsonValue]
-    required_documents: list[JsonValue]
+    hidden_conditions: list[Finding]
+    deadlines: list[Deadline]
+    required_documents: list[Finding]
     profile_questions: list[ProfileQuestion]
     evidence: list[Evidence]
 
@@ -42,5 +51,5 @@ class ActionItem(BaseModel):
 
 class ActionPlan(DocumentResponse):
     actions: list[ActionItem]
-    required_documents: list[JsonValue]
-    deadlines: list[JsonValue]
+    required_documents: list[Finding]
+    deadlines: list[Deadline]

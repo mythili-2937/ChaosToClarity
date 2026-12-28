@@ -17,12 +17,3 @@ def test_pages(path):
     assert client.get(path).status_code == 200
 
 
-@pytest.mark.parametrize("method,path", [
-    ("POST", "action-plan/generate"),
-])
-def test_pending(method, path):
-    response = client.request(method, "/api/v1/" + path)
-    assert response.status_code == 501
-    error = response.json()["error"]
-    assert error["code"] == "NOT_IMPLEMENTED"
-    assert "B4" in error["message"] and error["details"] is None

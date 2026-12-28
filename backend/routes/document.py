@@ -1,14 +1,16 @@
+from . import errors, PREVIEW
 from fastapi import APIRouter, HTTPException, Request, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
-from ..schemas.document import UploadResponse
+from ..schemas.document import UploadResponse, Deletion
 from ..services.document_extractor import extract
 
 router = APIRouter(prefix="/documents")
 COOKIE = "ctc_session"
 
 
-@router.post("/upload")
+@router.post("/upload", responses=errors(400, 413, 415, 422, 503),
+             description="Upload a PDF or DOCX. Keep the returned session cookie for subsequent requests.")
 async def upload(request: Request, response: Response, file: UploadFile) -> UploadResponse:
     limit = request.app.state.settings.MAX_UPLOAD_SIZE_MB * 1024**2
     data = await file.read(limit + 1)
@@ -23,7 +25,7 @@ async def upload(request: Request, response: Response, file: UploadFile) -> Uplo
     return info
 
 
-@router.get("/{document_id}/preview", response_class=Response)
+@router.get("/{document_id}/preview", response_class=Response, responses=PREVIEW)
 async def preview(document_id: str, request: Request) -> Response:
     item = request.app.state.documents.get(document_id, request.cookies.get(COOKIE))
     pdf = item.info.file_type == "pdf"
@@ -36,7 +38,7 @@ async def preview(document_id: str, request: Request) -> Response:
     })
 
 
-@router.delete("/{document_id}")
+@router.delete("/{document_id}", response_model=Deletion, responses=errors(403, 404, 422))
 async def delete(document_id: str, request: Request):
     request.app.state.documents.delete(document_id, request.cookies.get(COOKIE))
     return {"document_id": document_id, "status": "deleted"}

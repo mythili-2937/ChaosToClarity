@@ -48,6 +48,7 @@ docs/CONTRIBUTIONS.md
 docs/DEVELOPMENT_PLAN.md
 docs/PROJECT_OVERVIEW.md
 docs/TEST_RESULTS.md
+docs/openapi.json
 docs/UI_DESIGN_SYSTEM.md
 frontend/assets/icons/.gitkeep
 frontend/assets/images/.gitkeep
@@ -76,6 +77,7 @@ tests/test_eligibility.py
 tests/test_evidence.py
 tests/test_extraction.py
 tests/test_analysis.py
+tests/test_api.py
 tests/test_config.py
 tests/test_health.py
 ```

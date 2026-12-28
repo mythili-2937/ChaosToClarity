@@ -1,18 +1,15 @@
-from fastapi import APIRouter
-from fastapi.routing import APIRoute
-from ..schemas.common import ErrorResponse, unavailable
+"""Shared OpenAPI declarations for the versioned routers."""
+from http import HTTPStatus
+from ..schemas.common import ErrorResponse
 
 
-class FoundationRoute(APIRoute):
-    """Keep typed Swagger contracts without parsing files or profiles in B1."""
-
-    def get_route_handler(self):
-        async def pending(request):
-            unavailable(self.summary or self.name)
-        return pending
+def errors(*codes):
+    return {code: {"model": ErrorResponse, "description": HTTPStatus(code).phrase}
+            for code in (*codes, 500)}
 
 
-def pending_router():
-    return APIRouter(route_class=FoundationRoute, responses={
-        501: {"model": ErrorResponse, "description": "Reserved for a later module"}
-    })
+BINARY = {"schema": {"type": "string", "format": "binary"}}
+PREVIEW = {200: {"description": "Original file for its owning session", "content": {
+    "application/pdf": BINARY,
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": BINARY
+}}, **errors(403, 404, 422)}

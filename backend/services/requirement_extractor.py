@@ -7,7 +7,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from ..schemas.analysis import Analysis, Requirement
-from ..schemas.evidence import Evidence
+from .evidence_validator import cite
+from .condition_detector import detect
 from ..schemas.profile import ProfileQuestion
 
 
@@ -62,14 +63,8 @@ def build(record, draft):
     for n, rule in enumerate(draft.requirements, 1):
         if not re.fullmatch("[a-z][a-z0-9_]{0,63}", rule.field):
             raise ValueError("Invalid field")
-        if not 1 <= rule.source_number <= len(record.sources):
-            raise ValueError("Unknown source")
-        source = record.sources[rule.source_number - 1]
-        quote = rule.quote.strip()
-        verified = bool(quote and quote in source.original_text)
-        evidence = Evidence(id=f"EV_{n:03}", document_id=result.document_id,
-                            page_number=source.page_number, paragraph_number=source.paragraph_number,
-                            original_text=quote if verified else "", verified=verified)
+        evidence = cite(record, rule.source_number, rule.quote, n)
+        verified = evidence.verified
         result.evidence.append(evidence)
         op = rule.operator
         expected = None
@@ -108,4 +103,4 @@ def build(record, draft):
     result.profile_questions = list(questions.values())
     if not result.requirements:
         result.warnings.append("No requirements extracted. Check the original document.")
-    return result
+    return detect(record, result)

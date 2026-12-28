@@ -24,3 +24,11 @@ Synthetic tests covered PDF page and DOCX paragraph references, table text, exac
 An extracted archive on Linux passed 49 pytest tests with one existing Starlette TestClient warning. Tests covered consent, no-key startup, provider failure redaction, simulated SDK transport, caching, unmatched evidence, ambiguous rules, session access, all ten operators, units, mandatory precedence and recalculation. After waiting for readiness, Uvicorn with launch.json arguments returned 200 for all four pages, health, Swagger and OpenAPI on port 8000.
 
 Chromium at 375 px ran a synthetic PDF through upload, consent, simulated analysis, two different score evaluations and deletion. No live Gemini service or Windows VS Code debugger was tested.
+
+## B5 and B6 verification
+
+Fresh Linux virtual environment in the extracted ZIP, Python 3.12. All 66 tests passed with one existing Starlette TestClient deprecation warning. The VS Code launch arguments started Uvicorn on 127.0.0.1:8000. All four pages, Swagger HTML, OpenAPI JSON and health returned 200.
+
+Coverage includes matching citations with whitespace changes, wrong references, ambiguous dates, exception handling, checklist headings across DOCX paragraphs, priorities, profile recalculation, session ownership, deletion, malformed requests and all seven OpenAPI routes. The DOCX test initially exposed lost list context across paragraphs. It passed after the fix.
+
+Chromium at 375 px used a synthetic PDF and simulated Gemini response. It checked eligibility twice, confirmed four actions for the lower score, checked the page-one PDF link, verified no horizontal overflow and deleted the document. Live Gemini, Windows VS Code F5 and debugger breakpoints were not exercised.

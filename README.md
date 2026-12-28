@@ -1,4 +1,4 @@
-# ChaosToClarity · B4
+# ChaosToClarity · B6
 From Information Overload to Informed Decisions.
 
 Code Solstice '26 · NSUT · Decode the Boring
@@ -50,7 +50,7 @@ After F5 open http://127.0.0.1:8000/upload.html and choose a public or synthetic
 
 Extracted text stays on the server for future analysis. The API returns metadata only. PyMuPDF reads selectable text by page. python-docx reads body and table paragraphs in document order. Headers, footers, embedded images and OCR are outside this release. Encrypted PDFs and files with no readable text are rejected. Layout and reading order can vary.
 
-Use one local server process. Up to 16 documents are held in memory for 60 minutes by default. Access expires immediately at the deadline and cleanup runs every 30 seconds. Restarting clears all records. Reloading the page clears its active document link. Multipart parsing may use temporary system files. The reserved uploads folder does not persist records. Use trusted local samples. Parser isolation and malware scanning are not provided. Action planning remains disabled.
+Use one local server process. Up to 16 documents are held in memory for 60 minutes by default. Access expires immediately at the deadline and cleanup runs every 30 seconds. Restarting clears all records. Reloading the page clears its active document link. Multipart parsing may use temporary system files. The reserved uploads folder does not persist records. Use trusted local samples. Parser isolation and malware scanning are not provided.
 
 ## B3 and B4 · Analyse and check eligibility
 
@@ -67,3 +67,11 @@ Use one local server process. Up to 16 documents are held in memory for 60 minut
 6. Delete the document to clear its local analysis. This does not delete any data already processed by Google.
 
 Analysis accepts up to 200,000 cleaned characters. Reupload to request fresh analysis. A 503 can indicate missing settings, unavailable model, quota, timeout or invalid model output. A 409 means analysis is pending or required. No synthetic results are substituted. The standalone profile and dashboard pages remain shells.
+
+## B5 and B6 · Evidence, actions and tests
+
+After analysis on /upload.html, inspect the conditions, dates and document checklist. Follow a page link to open the original PDF or download the DOCX. Choose Check eligibility to recalculate the priority list from current answers. Checkbox progress lasts until you recheck, reload or delete the file.
+
+English cue matching can miss unusual phrases, wrapped lines and conditions elsewhere in the document. Verify all requirements and dates with the issuer. Time zones and times of day are not interpreted. A confirmed text match does not validate a model's interpretation.
+
+Use Terminal → Run Task → Run backend tests after installation. Tests use generated documents and simulated Gemini responses. No real key is needed. Open /docs for Swagger or import [the OpenAPI file](docs/openapi.json). See [API examples](docs/API_DESIGN.md) for a session-aware workflow.

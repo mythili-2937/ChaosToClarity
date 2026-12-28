@@ -1,3 +1,5 @@
+import { showSource } from "./evidence.js";
+import { showPlan } from "./actions.js";
 import { request } from "./api.js";
 import { API_BASE } from "./config.js";
 import { state } from "./state.js";
@@ -84,14 +86,19 @@ consent.onsubmit = async event => {
 function renderAnalysis(data) {
   review.replaceChildren();
   review.hidden = false;
+  const originalUrl = document.querySelector("#original").href;
   add(review, "h2", data.title);
   add(review, "p", data.summary);
   for (const warning of data.warnings) add(review, "p", warning);
   for (const rule of data.requirements) {
-    const source = data.evidence.find(item => item.id === rule.evidence_ids[0]);
     add(review, "h3", (rule.mandatory ? "Required · " : "Optional · ") + rule.description);
-    const ref = source.page_number ? "Page " + source.page_number : "Paragraph " + source.paragraph_number;
-    add(review, "blockquote", source.verified ? ref + " — " + source.original_text : "Unconfirmed source");
+    for (const id of rule.evidence_ids) showSource(review, data, id, originalUrl);
+  }
+  for (const [title, items] of [["Conditions to check", data.hidden_conditions],
+                                ["Deadlines", data.deadlines], ["Document checklist", data.required_documents]]) {
+    add(review, "h2", title);
+    if (!items.length) add(review, "p", "None detected. Check the original to confirm.");
+    for (const item of items) showSource(review, data, item.evidence_ids[0], originalUrl);
   }
   add(review, "h2", "Check your profile");
   add(review, "p", "Answers stay on this server and are not sent to Gemini. Leave unknown answers blank. Never enter passwords or personal identifiers.");
@@ -125,9 +132,10 @@ function renderAnalysis(data) {
     submit.disabled = remove.disabled = true;
     output.textContent = "Checking…";
     try {
-      const result = await request("/eligibility/evaluate", {
-        method: "POST", data: {document_id: data.document_id, profile: answers}
-      });
+      const options = {method: "POST", data: {document_id: data.document_id, profile: answers}};
+      const [result, plan] = await Promise.all([
+        request("/eligibility/evaluate", options), request("/action-plan/generate", options)
+      ]);
       output.replaceChildren();
       add(output, "h2", result.overall_status.replaceAll("_", " "));
       for (const item of result.results) {
@@ -135,6 +143,7 @@ function renderAnalysis(data) {
         add(output, "p", rule.description + " — " + item.explanation);
       }
       for (const warning of result.warnings) add(output, "p", warning);
+      showPlan(output, plan, data, originalUrl, add);
     } catch (error) {
       output.textContent = error.message;
     } finally {

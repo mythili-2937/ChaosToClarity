@@ -2,7 +2,6 @@
 
 Uvicorn runs backend.main:app. FastAPI registers routers before mounting frontend at /. Absolute paths derive from backend/config.py. Browser ES modules call /api/v1 via js/api.js. State lives in page memory and clears on navigation. The public mount excludes backend configuration. Health and document operations are live.
 
-FoundationRoute short-circuits requests before body parsing. To enable one operation, move its decorator to a regular APIRouter, implement its handler and register that router before static files. Retain the response model and replace the corresponding 501 test. Keep the other routes pending.
 
 ## Planned processing and safeguards
 
@@ -24,4 +23,12 @@ The document router calls extraction in a worker thread. PyMuPDF operations shar
 
 ## B3 and B4 implementation
 
-A consent-gated request sends numbered text only through google-genai. The server validates the structured response, creates IDs, checks literal quotes at the specified source and generates typed questions. The prompt treats embedded instructions as data. This does not eliminate prompt injection or interpretation errors. The single-process store caches analysis alongside source text and rechecks access after inference. Each evaluation uses server-held rules and the current request's answers. Text equality ignores case and outer whitespace. Numeric and date ordering are supported. No unit conversions are attempted. B5 remains pending.
+A consent-gated request sends numbered text only through google-genai. The server validates the structured response, creates IDs, checks literal quotes at the specified source and generates typed questions. The prompt treats embedded instructions as data. This does not eliminate prompt injection or interpretation errors. The single-process store caches analysis alongside source text and rechecks access after inference. Each evaluation uses server-held rules and the current request's answers. Text equality ignores case and outer whitespace. Numeric and date ordering are supported. No unit conversions are attempted.
+
+## B5 and B6
+
+The evidence validator matches the supplied citation at the given source position, allowing whitespace differences and retaining the original span. The condition detector scans English source clauses for exceptions, required document cues and dates. It caps findings at 100 unique clauses of at most 2,000 characters. Exceptions overlapping a cited requirement trigger manual review. Other exceptions are flagged separately. Ambiguous dates keep the source text and no normalised date.
+
+The local action generator checks the server-held rules against the supplied profile. High priority covers mandatory gaps, unresolved mandatory rules, exceptions, unclear dates and dates within seven days or already past by server calendar. Later dates and supporting documents receive medium priority. Optional issues receive low priority. Actions never assign a date to an unrelated document request.
+
+The API uses typed OpenAPI responses, including a shared error envelope. Refresh docs/openapi.json from /openapi.json after contract changes.

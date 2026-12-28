@@ -18,3 +18,8 @@ class Source(BaseModel):
     text: str
     page_number: int | None
     paragraph_number: int | None
+
+
+class Deletion(BaseModel):
+    document_id: str
+    status: Literal["deleted"]

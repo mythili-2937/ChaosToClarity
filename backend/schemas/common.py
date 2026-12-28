@@ -1,5 +1,4 @@
-from typing import Literal, NoReturn
-from fastapi import HTTPException
+from typing import Literal
 from pydantic import BaseModel, JsonValue
 
 
@@ -27,5 +26,3 @@ class DocumentResponse(DocumentRef):
     warnings: list[str] = []
 
 
-def unavailable(feature: str) -> NoReturn:
-    raise HTTPException(501, f"{feature} is unavailable in B4.")

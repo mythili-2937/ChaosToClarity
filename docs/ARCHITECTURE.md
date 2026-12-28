@@ -1,0 +1,16 @@
+# Architecture
+
+Uvicorn runs backend.main:app. FastAPI registers routers before mounting frontend at /. Absolute paths derive from backend/config.py. Browser ES modules call /api/v1 via js/api.js. State lives in page memory and clears on navigation. The public mount excludes backend configuration. Only health has a working handler.
+
+FoundationRoute short-circuits requests before body parsing. To enable one operation, move its decorator to a regular APIRouter, implement its handler and register that router before static files. Retain the response model and replace the corresponding 501 test. Keep the other routes pending.
+
+## Planned processing and safeguards
+
+1. Before accepting uploads, enforce 10 MB limits, verify extensions and actual content for PDF and DOCX, reject traversal and use random identifiers. Isolate temporary files outside the public tree, check session ownership on every operation and delete files and derived data on expiry (default 60 minutes). Add SQLite only if persistence becomes necessary.
+2. Extract PDF pages with PyMuPDF and DOCX paragraphs with python-docx. OCR via Tesseract is optional. Track references from extraction onwards.
+3. Inform users before sending content to Gemini via the backend Google Gen AI SDK. Treat document instructions as untrusted data, isolate them from system instructions, restrict tool access and validate structured JSON. Keep keys server-side. Check every quotation against extracted text. Never invent quotes, deadlines or required documents.
+4. Generate questions from requirements without hardcoded profile fields. Keep sensitive data out of URLs, logs and localStorage. Render untrusted output with textContent. Avoid exposing request contents or stack traces in errors.
+5. Recompute eligibility in Python using compatible units and types. Missing values, unsupported comparisons, unclear exceptions and unverified evidence require needs_verification. A confirmed mandatory failure takes precedence and yields eligibility_gap_detected. Otherwise unresolved or absent mandatory requirements yield needs_verification. Only a nonempty set of verified, satisfied mandatory rules yields meets_extracted_requirements. Optional failures alone cannot disqualify anyone.
+6. Rank actions by verified conditions, gaps and actual deadlines. Link results to sources on the dashboard.
+
+These processing and document protections are future work. C1 accepts no files for processing.

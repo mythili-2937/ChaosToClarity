@@ -1,0 +1,11 @@
+:root {
+  --cream:#F3E8CE; --blue:#B8C6F5; --lime:#C4FF61; --dark:#262626;
+  --white:#F9F9F7; --ink:#171717; --muted:#525252;
+  --success:#16A34A; --warning:#F59E0B; --danger:#F87171;
+  --background:linear-gradient(160deg,var(--cream) 0%,#E5E5EC 45%,var(--blue) 100%);
+  --heading:"Space Grotesk",Arial,sans-serif; --body:Inter,Arial,sans-serif;
+  --hero:clamp(3.5rem,5vw,4.5rem); --page:clamp(2.25rem,4vw,3rem);
+  --card:1.3rem; --radius:24px; --pill:999px; --gap:20px;
+  --pad:clamp(24px,4vw,64px); --max:1440px;
+  --shadow:0 10px 36px #2626260a; --speed:200ms;
+}

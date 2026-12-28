@@ -1,0 +1,22 @@
+.card {background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow); min-width:0}
+nav a,.button {border-radius:var(--pill); font-weight:600; font-size:.9rem;
+  padding:10px 18px; transition:background var(--speed),transform var(--speed)}
+nav a:hover {background:var(--blue)}
+nav [aria-current] {background:var(--dark); color:var(--white)}
+.button {margin-top:32px; background:var(--lime); padding:15px 24px; color:var(--ink)}
+.button:hover,.tile:hover {transform:translateY(-3px)}
+:focus-visible {outline:3px solid var(--ink); outline-offset:4px; box-shadow:0 0 0 4px var(--white)}
+.icon {display:inline-grid; place-items:center; width:44px; height:44px;
+  border-radius:50%; background:var(--lime); color:var(--ink)}
+.brand .icon {width:36px; height:36px}
+.eyebrow {font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase}
+.tile {padding:28px; transition:transform var(--speed)}
+.tile:nth-child(2) {background:var(--blue)}
+.tile:nth-child(2) .icon {background:var(--white)}
+.tile:last-child {background:var(--lime)}
+.tile:last-child .icon {background:var(--dark); color:var(--white)}
+.status:before {content:""; width:10px; height:10px; background:var(--warning); border-radius:50%}
+.status[data-state=ok]:before {background:var(--success)}
+.status[data-state=error]:before {background:var(--danger)}
+input,select {border:1px solid var(--muted); border-radius:var(--radius); padding:12px;
+  background:var(--white); font:inherit; max-width:100%}

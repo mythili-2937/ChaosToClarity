@@ -1,0 +1,4 @@
+main,.tiles {display:grid; gap:var(--gap); grid-template-columns:1.45fr 1fr}
+.tiles {grid-column:1/-1; grid-template-columns:1fr 1.2fr 1fr}
+.art {background:var(--dark); color:var(--white); display:grid; place-items:center; padding:24px}
+.art svg {width:100%; max-width:420px; display:block}

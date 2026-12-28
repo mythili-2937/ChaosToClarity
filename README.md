@@ -1,4 +1,4 @@
-# ChaosToClarity · B2
+# ChaosToClarity · B4
 From Information Overload to Informed Decisions.
 
 Code Solstice '26 · NSUT · Decode the Boring
@@ -32,7 +32,7 @@ From the project root on Windows run one command at a time.
 
 Stop any other server using port 8000 before F5. If imports fail, rerun the install task in the extracted project. Use HTTP to open pages so the JavaScript modules and API share an origin.
 
-No .env or Gemini key is required. To override settings copy .env.example to .env. Running python -m backend.main with the virtual environment uses APP_HOST and APP_PORT. F5 pins the requested local address. Keep uploads outside frontend.
+Startup and local extraction require no key. To override settings copy .env.example to .env. Running python -m backend.main with the virtual environment uses APP_HOST and APP_PORT. F5 pins the requested local address. Keep uploads outside frontend.
 
 ## What's usable
 
@@ -50,4 +50,20 @@ After F5 open http://127.0.0.1:8000/upload.html and choose a public or synthetic
 
 Extracted text stays on the server for future analysis. The API returns metadata only. PyMuPDF reads selectable text by page. python-docx reads body and table paragraphs in document order. Headers, footers, embedded images and OCR are outside this release. Encrypted PDFs and files with no readable text are rejected. Layout and reading order can vary.
 
-Use one local server process. Up to 16 documents are held in memory for 60 minutes by default. Access expires immediately at the deadline and cleanup runs every 30 seconds. Restarting clears all records. Reloading the page clears its active document link. Multipart parsing may use temporary system files. The reserved uploads folder does not persist records. Use trusted local samples. Parser isolation and malware scanning are not provided. Gemini, eligibility and action planning remain disabled.
+Use one local server process. Up to 16 documents are held in memory for 60 minutes by default. Access expires immediately at the deadline and cleanup runs every 30 seconds. Restarting clears all records. Reloading the page clears its active document link. Multipart parsing may use temporary system files. The reserved uploads folder does not persist records. Use trusted local samples. Parser isolation and malware scanning are not provided. Action planning remains disabled.
+
+## B3 and B4 · Analyse and check eligibility
+
+1. Get a Gemini API key from https://aistudio.google.com/apikey. In the project root copy .env.example to .env once (PowerShell command below). Skip copying if you already have .env.
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Edit .env privately. Set GEMINI_API_KEY to your key and GEMINI_MODEL to an available model supporting structured JSON, for example gemini-2.5-flash if offered in your account. Never commit .env. Restart with Shift+F5 then F5.
+3. Go to http://127.0.0.1:8000/upload.html and extract a public or synthetic notice. Review permission and provider data terms before ticking consent. Analyse with Gemini sends extracted text to Google and can consume quota. Use only documents you can share.
+4. Compare the generated summary and requirements with the original. Matching quotations establish text presence only. They do not guarantee the model interpreted a rule correctly or found every condition.
+5. Answer the generated questions on the same page. Use the displayed units. Leave unknown answers blank. Check eligibility as often as needed. Profile answers go to the local Python server only. A result is not an official determination.
+6. Delete the document to clear its local analysis. This does not delete any data already processed by Google.
+
+Analysis accepts up to 200,000 cleaned characters. Reupload to request fresh analysis. A 503 can indicate missing settings, unavailable model, quota, timeout or invalid model output. A 409 means analysis is pending or required. No synthetic results are substituted. The standalone profile and dashboard pages remain shells.

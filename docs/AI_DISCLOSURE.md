@@ -10,3 +10,4 @@ Runtime and tests use FastAPI, Uvicorn, Pydantic, python-dotenv, python-multipar
 |---|---|---|---|---|---|
 OpenAI Codex also implemented B1 configuration, application startup, tests and packaging.
 B2 uses PyMuPDF (AGPL or commercial licence) and python-docx (MIT). Review licensing before distribution or deployment. Codex implemented extraction, session storage, upload controls and tests.
+B3 and B4 were implemented with Codex. Runtime analysis uses the Google Gen AI Python SDK and the configured Gemini model only after consent. Eligibility is evaluated locally. Tests use simulated responses.

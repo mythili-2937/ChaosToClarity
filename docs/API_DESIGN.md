@@ -1,6 +1,6 @@
 # HTTP contracts
 
-Base path /api/v1. Use same-origin requests. Swagger is available at /docs and machine-readable schemas at /openapi.json. Health, upload, original preview and deletion are active. Analysis, eligibility and action planning return 501.
+Base path /api/v1. Use same-origin requests. Swagger is available at /docs and machine-readable schemas at /openapi.json. Health, upload, original preview and deletion are active. Analysis and eligibility are active. Action planning returns 501.
 
 | Method and path | Input | Intended success |
 |---|---|---|
@@ -17,7 +17,7 @@ JSON bodies use the same keys in JavaScript and Python. The profile object maps 
 ## Error envelope
 
 ```json
-{"error":{"code":"NOT_IMPLEMENTED","message":"AI document analysis is unavailable in B2.","details":null}}
+{"error":{"code":"NOT_IMPLEMENTED","message":"Personalised action planning is unavailable in B4.","details":null}}
 ```
 
 Planned status vocabulary includes 200 success, 400 invalid request, 403 access denied, 404 missing document, 413 oversized upload, 415 unsupported type, 422 validation failure, 500 internal error, 501 unimplemented and 503 AI unavailable.
@@ -176,3 +176,9 @@ Types come from the B1 models. JsonValue means any JSON value. Dates use YYYY-MM
 POST /documents/upload uses multipart field file and returns UploadResponse with an HttpOnly SameSite Strict ctc_session cookie. Send the same cookie on preview and deletion. PDF preview is inline and DOCX is an attachment. Missing and expired IDs return 404, another owner gets 403. A successful DELETE returns 200. Character counts sum cleaned source lengths without inserted separators.
 
 The default file limit is 10 MiB plus 64 KiB multipart overhead. DOCX archives are limited to 2,000 entries and 50 MiB uncompressed. Extraction is bounded to 500 PDF pages, 100,000 paragraphs and five million raw characters. Oversize requests return 413. Unsupported formats return 415. Invalid, locked and textless documents return 400. Missing fields return 422. At capacity the server returns 503.
+
+## B3 and B4
+
+Use the upload session cookie for both POST operations. For /documents/analyze send {"document_id":"doc_id_from_upload"} with the additional X-Gemini-Consent header set to yes after permission. A missing consent header returns 403. Successful output is cached until deletion or expiry. Deadlines, hidden conditions and required documents are reserved for B5.
+
+For /eligibility/evaluate send {"document_id":"doc_id_from_upload","profile":{"score":8}} replacing score with a returned question field. Supply JSON numbers, booleans, text or YYYY-MM-DD dates. Scalar answers assume the question's unit. Explicit quantities can use {"value":8,"unit":"points"}. Unknown fields cannot change server rules. Absent analysis returns 409. Unverified quotes and uncertain conditions require manual verification.

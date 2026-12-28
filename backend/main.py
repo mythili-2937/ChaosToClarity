@@ -71,13 +71,14 @@ async def handle_error(request, exc):
         400: ("BAD_REQUEST", "Invalid or unreadable document. Use an unlocked PDF or DOCX with selectable text."),
         403: ("ACCESS_DENIED", "Access denied."),
         404: ("NOT_FOUND", "Resource not found."),
+        409: ("CONFLICT", "Complete document analysis before continuing."),
         405: ("METHOD_NOT_ALLOWED", "Unsupported method."),
         413: ("FILE_TOO_LARGE", "File too large."),
         415: ("INVALID_FILE_TYPE", "Only PDF and DOCX are supported."),
         422: ("VALIDATION_ERROR", "Invalid or unreadable document. Use an unlocked PDF or DOCX with selectable text."),
         501: ("NOT_IMPLEMENTED", getattr(exc, "detail", "Unavailable.")),
         500: ("INTERNAL_ERROR", "Internal server error."),
-        503: ("SERVICE_UNAVAILABLE", "Service unavailable."),
+        503: ("SERVICE_UNAVAILABLE", "Service unavailable. For analysis, check the Gemini key, model and quota."),
     }.get(status, ("REQUEST_ERROR", "Request failed."))
     body = ErrorResponse(error=ErrorDetail(code=code, message=message))
     headers = exc.headers if isinstance(exc, HTTPException) else None

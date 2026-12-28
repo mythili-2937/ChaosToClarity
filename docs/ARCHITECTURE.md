@@ -21,3 +21,7 @@ create_app accepts validated Settings for isolated tests. Each instance keeps it
 ## B2 storage
 
 The document router calls extraction in a worker thread. PyMuPDF operations share a lock. The event loop owns app.state.documents. Use its get method with the ID and session cookie to retrieve sources. Each source carries raw and cleaned text and a one-based PDF page or DOCX paragraph reference. Originals and sources expire together in memory. See README for limits.
+
+## B3 and B4 implementation
+
+A consent-gated request sends numbered text only through google-genai. The server validates the structured response, creates IDs, checks literal quotes at the specified source and generates typed questions. The prompt treats embedded instructions as data. This does not eliminate prompt injection or interpretation errors. The single-process store caches analysis alongside source text and rechecks access after inference. Each evaluation uses server-held rules and the current request's answers. Text equality ignores case and outer whitespace. Numeric and date ordering are supported. No unit conversions are attempted. B5 remains pending.

@@ -26,3 +26,10 @@ input,select {border:1px solid var(--muted); border-radius:var(--radius); paddin
 #controls {margin-top:16px}
 #controls a {text-decoration:underline}
 #remove {padding:10px 14px; border-radius:var(--pill); background:var(--white); cursor:pointer}
+#consent {margin-top:24px}
+#consent button,#review button {border:none; cursor:pointer; margin-top:16px}
+#review {grid-column:1/-1; padding:var(--pad)}
+#review label {display:grid; gap:6px; margin-top:16px; max-width:32rem}
+#review blockquote {margin:8px 0; padding:12px; border-left:4px solid var(--blue)}
+#review p {max-width:78ch; margin:8px 0}
+#review h2:first-child {margin-top:0}

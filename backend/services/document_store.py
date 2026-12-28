@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
+from ..schemas.analysis import Analysis
 from ..schemas.document import Source, UploadResponse
 
 
@@ -16,6 +17,8 @@ class Record:
     info: UploadResponse
     data: bytes
     sources: list[Source]
+    analysis: Analysis | None = None
+    analyzing: bool = False
 
 
 class DocumentStore:

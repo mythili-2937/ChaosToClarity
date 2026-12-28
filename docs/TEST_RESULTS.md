@@ -18,3 +18,9 @@ Windows VS Code F5, debugger breakpoints, physical devices, other browsers and f
 An extracted ZIP on Linux passed 32 pytest cases with one Starlette TestClient deprecation warning. The fresh virtual environment installed the dependency task requirements. The launch configuration's Uvicorn arguments served health, pages, Swagger and OpenAPI on port 8000. Windows F5 was not exercised.
 
 Synthetic tests covered PDF page and DOCX paragraph references, table text, exact original bytes, cross-session denial, expiry, deletion, size limits, invalid names, type mismatch, encrypted PDFs and textless PDFs. Headless Chromium at 375 px with external resources blocked uploaded and deleted both formats, displaying 11 characters for the PDF with a blank second page and 17 for the DOCX. OCR and AI were not tested or implemented.
+
+## B3 and B4 verification
+
+An extracted archive on Linux passed 49 pytest tests with one existing Starlette TestClient warning. Tests covered consent, no-key startup, provider failure redaction, simulated SDK transport, caching, unmatched evidence, ambiguous rules, session access, all ten operators, units, mandatory precedence and recalculation. After waiting for readiness, Uvicorn with launch.json arguments returned 200 for all four pages, health, Swagger and OpenAPI on port 8000.
+
+Chromium at 375 px ran a synthetic PDF through upload, consent, simulated analysis, two different score evaluations and deletion. No live Gemini service or Windows VS Code debugger was tested.

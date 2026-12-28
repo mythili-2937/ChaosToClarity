@@ -16,9 +16,9 @@
 <nav aria-label="Main"><a href="/" >Home</a><a href="/upload.html" aria-current="page">Upload</a><a href="/profile.html" >Profile</a><a href="/dashboard.html" >Dashboard</a></nav></header>
 <main>
 <section class="hero card">
-<span class="eyebrow">B2 · Document extraction</span>
+<span class="eyebrow">B4 · Document review</span>
 <h1>Upload a document</h1>
-<p>Choose a PDF or DOCX with selectable text. Extraction runs locally. No data goes to Gemini.</p>
+<p>Choose a PDF or DOCX with selectable text. Extraction runs locally. Gemini analysis is optional.</p>
 <form id="extract">
 <label for="source">Document (10 MB default limit)</label>
 <input id="source" type="file" name="file" accept=".pdf,.docx" required>
@@ -28,6 +28,7 @@
 <div id="controls" hidden>
 <a id="original" target="_blank" rel="noopener">Open original</a>
 <button id="remove" type="button">Delete document</button>
+<form id="consent"><label><input type="checkbox" required> Send extracted text to Google Gemini for analysis. I have permission to share it.</label><button class="button">Analyse with Gemini</button></form>
 </div>
 <script type="module" src="/js/upload.js"></script>
 </section>
@@ -45,6 +46,7 @@
 <path d="m259 235 17 17 34-37" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M64 41Q64 77 30 77Q64 77 64 113Q64 77 98 77Q64 77 64 41" fill="var(--lime)" stroke="none"/>
 </svg></div>
+<section id="review" class="card" hidden aria-label="Document review"></section>
 <section class="tiles" aria-label="Planned features"><a class="card tile" href="/upload.html"><span class="icon"><i data-lucide="file-text"></i></span><h2>Document upload</h2><p>Start with a PDF or DOCX notice.</p></a><a class="card tile" href="/profile.html"><span class="icon"><i data-lucide="list-checks"></i></span><h2>Personalised questions</h2><p>See which details matter for your application.</p></a><a class="card tile" href="/dashboard.html"><span class="icon"><i data-lucide="scan-search"></i></span><h2>Evidence & actions</h2><p>Trace each next step to its source.</p></a></section>
 </main>
 <footer><span class="status" role="status">Checking server…</span><a href="/docs">API documentation ↗</a></footer>

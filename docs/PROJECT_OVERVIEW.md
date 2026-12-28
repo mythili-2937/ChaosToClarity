@@ -75,6 +75,7 @@ tests/__init__.py
 tests/test_eligibility.py
 tests/test_evidence.py
 tests/test_extraction.py
+tests/test_analysis.py
 tests/test_config.py
 tests/test_health.py
 ```

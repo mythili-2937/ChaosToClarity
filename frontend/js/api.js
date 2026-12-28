@@ -1,10 +1,10 @@
 import { API_BASE } from "./config.js";
 
-export async function request(path, {method = "GET", data, signal} = {}) {
+export async function request(path, {method = "GET", data, signal, headers = {}} = {}) {
   const json = data !== undefined && !(data instanceof FormData);
   const response = await fetch(API_BASE + path, {
     method, signal, credentials: "same-origin",
-    headers: json ? {"Content-Type": "application/json"} : {},
+    headers: json ? {...headers, "Content-Type": "application/json"} : headers,
     body: json ? JSON.stringify(data) : data
   });
   if (response.status === 204) return null;

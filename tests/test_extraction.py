@@ -87,3 +87,19 @@ def test_rejected(client, name, data, status):
     assert res.status_code == status
     assert res.json()["error"]["details"] is None
     assert not client.app.state.documents.records
+
+
+@pytest.mark.parametrize("name,make,kind,total", [
+    ("notice.pdf", pdf, "page", 2), ("notice.docx", word, "paragraph", 3)])
+def test_source_preview(client, name, make, kind, total):
+    key = post(client, name, make()).json()["document_id"]
+    url = BASE + key + "/preview?source="
+    result = client.get(url + "1")
+    assert result.status_code == 200 and "no-store" in result.headers["cache-control"]
+    assert result.json()["text"].strip() in ("Scholarship", "Eligibility")
+    assert result.json()["total"] == total and result.json()["kind"] == kind
+    assert TestClient(client.app).get(url + "1").status_code == 403
+    assert client.get(url + "0").status_code == 422
+    assert client.get(url + str(total + 1)).status_code == 404
+    client.delete(BASE + key)
+    assert client.get(url + "1").status_code == 404

@@ -14,3 +14,68 @@
   .home h1 {font-size:clamp(2rem,9vw,3.5rem)}
 }
 @media(prefers-reduced-motion:reduce) {* {transition:none!important; transform:none!important}}
+@media(max-width:960px){
+  header {flex-wrap:wrap;padding:12px 16px}
+  header .button {font-size:.8rem;padding:10px}
+  .intro {grid-template-columns:1.45fr 1fr}
+  .home .intro h1 {font-size:4.9vw}
+  #how {grid-template-columns:1fr 1fr}
+  #how article:last-child {grid-column:1/-1}
+}
+@media(max-width:800px){
+  header {flex-direction:row;justify-content:space-between;border-radius:var(--radius)}
+  header nav {width:100%;order:3;justify-content:center}
+  header nav a {padding:6px 14px}
+  header .brand {font-size:1rem;gap:5px}
+  header .button {font-size:0;gap:0}
+  .intro,.faq,#how {grid-template-columns:1fr}
+  .intro img {max-width:310px;justify-self:center;margin-top:18px}
+  .home .intro h1 {font-size:clamp(26px,8.1vw,52px)}
+  .intro .row {gap:15px}
+  .intro .button {padding:14px;gap:8px}
+  .intro p {font-size:.94rem}
+}
+@media(max-width:960px){
+  .upload main {grid-template-columns:minmax(0,1fr)}
+  .upload aside {grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .upload aside {grid-template-columns:minmax(0,1fr)}
+  #selection {padding:12px;gap:8px}
+  #selection .icon {display:none}
+  #selection {grid-template-columns:1fr auto}
+  .upload:has(#review:not([hidden])) aside {order:3}
+}
+@media(max-width:960px){
+  .viewer-tools {gap:8px}
+  .viewer-tools .pill {padding:10px}
+  .workspace .tools {flex-wrap:wrap}
+}
+@media(max-width:800px){
+  .split-view {grid-template-columns:minmax(0,1fr)}
+  .source-info {max-height:none;overflow:visible}
+  .source-page {height:34dvh;min-height:150px}
+  .viewer-head {padding:10px 16px}
+  .viewer-head h2 {font-size:1rem}
+  .viewer-tools strong {width:100%;text-align:center;order:-1}
+  .viewer-tools .pill {flex:1 1 auto}
+  .viewer-tools .pill:last-child {flex-basis:100%}
+  .document-pane,.source-info {padding:16px}
+  #review.workspace .shortcuts button {margin:0;flex:1 1 140px}
+  .workspace .entry,.workspace .panel {min-width:0}
+  #review.workspace .filters button,.workspace summary,header nav a {min-height:44px}
+  .workspace summary {padding:12px 0}
+}
+@media(max-width:380px){
+  .viewer-head .pill {padding:8px 12px}
+  .workspace .tools {gap:10px}
+  .workspace .tools .button {font-size:.8rem}
+  .workspace .panel {padding:18px}
+}
+@media(max-height:520px){
+  .viewer-head {position:static}
+  .source-info {max-height:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after {scroll-behavior:auto!important;animation:none!important}
+}

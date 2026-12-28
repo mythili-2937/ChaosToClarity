@@ -1,39 +1,96 @@
-import { showSource } from "./evidence.js";
-import { showPlan } from "./actions.js";
-import { request } from "./api.js";
+import { renderProfile, renderReview } from "./profile.js";
+import { renderDashboard } from "./dashboard.js";
+import { request, uploadDocument } from "./api.js";
 import { API_BASE } from "./config.js";
-import { state } from "./state.js";
+import { state, activeId, remember } from "./state.js";
 
 const form = document.querySelector("#extract");
 const feedback = document.querySelector("#feedback");
 const controls = document.querySelector("#controls");
 const remove = document.querySelector("#remove");
 
+const drop = document.querySelector("#drop");
+const source = document.querySelector("#source");
+const selection = document.querySelector("#selection");
+const clear = document.querySelector("#clear");
+const send = document.querySelector("#send");
+const progress = document.querySelector("#progress");
+let selected, config, expiryTimer;
+const setup = document.querySelector("#setup");
+source.disabled = true;
+
+function select(files) {
+  if (!config || source.disabled) return;
+  const file = files[0];
+  selected = null;
+  let error = "";
+  if (files.length > 1) error = "Choose one file at a time.";
+  else if (file && !/\.(pdf|docx)$/i.test(file.name)) error = "Choose a PDF or DOCX file.";
+  else if (file && !file.size) error = "This file is empty. Choose another document.";
+  else if (file && file.size > config.max_upload_size_mb * 1024 ** 2) error = "File exceeds the " + config.max_upload_size_mb + " MB upload limit.";
+  else if (file) {
+    selected = file;
+    document.querySelector("#filename").textContent = file.name;
+    const size = file.size >= 1048576 ? (file.size / 1048576).toFixed(2) + " MB" :
+      Math.ceil(file.size / 1024) + " KB";
+    document.querySelector("#metadata").textContent = file.name.split(".").pop().toUpperCase() + " · " + size;
+  }
+  feedback.textContent = error;
+  feedback.classList.toggle("error", Boolean(error));
+  selection.hidden = !selected;
+  drop.hidden = Boolean(selected);
+  send.disabled = !selected;
+  source.value = "";
+  if (selected) send.focus();
+}
+
+source.onchange = () => select(source.files);
+clear.onclick = () => { select([]); source.focus(); };
+for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
+  drop.addEventListener(type, event => {
+    event.preventDefault();
+    drop.classList.toggle("drag", type === "dragenter" || type === "dragover");
+    if (type === "drop" && !drop.hidden) select(event.dataTransfer.files);
+  });
+}
+for (const type of ["dragover", "drop"]) {
+  window.addEventListener(type, event => event.preventDefault());
+}
+
 form.onsubmit = async event => {
   event.preventDefault();
-  const submit = form.querySelector("button");
-  submit.disabled = true;
-  feedback.textContent = "Extracting text…";
+  if (!selected || send.disabled) return;
+  clear.disabled = send.disabled = true;
+  progress.hidden = false;
+  progress.value = 0;
+  feedback.classList.remove("error");
+  feedback.textContent = "Uploading…";
   try {
-    const result = await request("/documents/upload", {method: "POST", data: new FormData(form)});
-    state.document_id = result.document_id;
-    const pages = result.page_count === null ? "" : result.page_count + " pages · ";
-    feedback.textContent = result.filename + " · " + pages + result.character_count +
-      " characters extracted. " + result.warnings.join(" ");
-    document.querySelector("#original").href =
-      API_BASE + "/documents/" + state.document_id + "/preview";
-    controls.hidden = false;
-    form.reset();
-    form.style.display = "none";
+    const result = await uploadDocument(selected, percent => {
+      if (percent < 100) {
+        progress.value = percent;
+        feedback.textContent = "Uploading " + percent + "%";
+      } else {
+        progress.removeAttribute("value");
+        feedback.textContent = "Upload complete. Extracting text…";
+      }
+    });
+    selected = null;
+    remember(result.document_id);
+    present(result, null, config.document_ttl_minutes * 60);
+    feedback.focus();
   } catch (error) {
+    feedback.classList.add("error");
     feedback.textContent = error.message;
   } finally {
-    submit.disabled = false;
+    progress.hidden = true;
+    clear.disabled = false;
+    send.disabled = !selected;
   }
 };
 
 remove.onclick = async () => {
-  remove.disabled = true;
+  remove.disabled = resume.disabled = consent.querySelector("button").disabled = true;
   try {
     await request("/documents/" + state.document_id, {method: "DELETE"});
     feedback.textContent = "Document deleted.";
@@ -41,114 +98,157 @@ remove.onclick = async () => {
     feedback.textContent = error.message;
     if (error.status !== 404 && error.status !== 403) return;
   } finally {
-    remove.disabled = false;
+    remove.disabled = resume.disabled = consent.querySelector("button").disabled = false;
   }
-  state.document_id = null;
+  clearReview();
+};
+
+function clearReview() {
+  clearTimeout(expiryTimer);
+  remember(null);
+  state.reset();
+  setup.hidden = true;
+  setup.textContent = "";
+  resume.hidden = true;
+  history.replaceState(null, "", "/upload.html");
   consent.reset();
   consent.hidden = false;
   review.replaceChildren();
   review.hidden = true;
   state.analysis = null;
   controls.hidden = true;
-  form.style.display = "";
-};
+  form.hidden = false;
+  drop.hidden = false;
+  selection.hidden = true;
+  document.querySelector("#filename").textContent = "";
+  document.querySelector("#original").removeAttribute("href");
+  navigate("upload", false);
+  source.focus();
+}
 
 const consent = document.querySelector("#consent");
 const review = document.querySelector("#review");
 
-function add(parent, tag, text = "") {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  parent.append(node);
-  return node;
-}
-
 consent.onsubmit = async event => {
   event.preventDefault();
   const button = consent.querySelector("button");
+  const current = state.document_id;
   button.disabled = remove.disabled = true;
   feedback.textContent = "Analysing the document with Gemini…";
   try {
-    state.analysis = await request("/documents/analyze", {
+    const analysis = await request("/documents/analyze", {
       method: "POST", headers: {"X-Gemini-Consent": "yes"},
       data: {document_id: state.document_id}
     });
+    if (current !== state.document_id) return;
+    state.analysis = analysis;
     consent.hidden = true;
     feedback.textContent = "Analysis ready. Check each rule against the original.";
-    renderAnalysis(state.analysis);
+    navigate("profile");
   } catch (error) {
+    if (current !== state.document_id) return;
+    if ([403,404].includes(error.status)) return expired();
     feedback.textContent = error.message;
   } finally {
     button.disabled = remove.disabled = false;
   }
 };
 
-function renderAnalysis(data) {
+const upload = document.querySelector("#content");
+const resume = document.createElement("button");
+resume.className = "button";
+resume.textContent = "Continue to profile";
+resume.hidden = true;
+resume.onclick = () => navigate("profile");
+controls.append(resume);
+
+function navigate(page, push = true) {
+  document.querySelector(".viewer")?.close();
+  if (!state.analysis) page = "upload";
+  if (page === "dashboard" && !state.result) page = "profile";
+  if (push) history.pushState({page}, "", "/" + page + ".html");
+  else if (location.pathname !== "/" + page + ".html") history.replaceState({page}, "", "/" + page + ".html");
+  document.title = page[0].toUpperCase() + page.slice(1) + " | ChaosToClarity";
+  document.body.className = page;
+  upload.hidden = page !== "upload";
+  review.hidden = !upload.hidden;
+  resume.hidden = !state.analysis;
   review.replaceChildren();
-  review.hidden = false;
-  const originalUrl = document.querySelector("#original").href;
-  add(review, "h2", data.title);
-  add(review, "p", data.summary);
-  for (const warning of data.warnings) add(review, "p", warning);
-  for (const rule of data.requirements) {
-    add(review, "h3", (rule.mandatory ? "Required · " : "Optional · ") + rule.description);
-    for (const id of rule.evidence_ids) showSource(review, data, id, originalUrl);
+  document.querySelector(".skip").href = review.hidden ? "#content" : "#review";
+  if (!review.hidden) {
+    renderReview(review, page, navigate);
+    if (page === "profile") renderProfile(review, navigate, expired);
+    else renderDashboard(review, navigate);
+    window.lucide?.createIcons();
   }
-  for (const [title, items] of [["Conditions to check", data.hidden_conditions],
-                                ["Deadlines", data.deadlines], ["Document checklist", data.required_documents]]) {
-    add(review, "h2", title);
-    if (!items.length) add(review, "p", "None detected. Check the original to confirm.");
-    for (const item of items) showSource(review, data, item.evidence_ids[0], originalUrl);
-  }
-  add(review, "h2", "Check your profile");
-  add(review, "p", "Answers stay on this server and are not sent to Gemini. Leave unknown answers blank. Never enter passwords or personal identifiers.");
-  const profile = add(review, "form");
-  profile.autocomplete = "off";
-  const fields = data.profile_questions.map(q => {
-    const label = add(profile, "label", q.label + (q.validation.unit ? " (" + q.validation.unit + ")" : ""));
-    const input = add(label, q.input_type === "boolean" ? "select" : "input");
-    if (q.input_type === "boolean") {
-      input.add(new Option("Unknown", ""));
-      input.add(new Option("Yes", "true"));
-      input.add(new Option("No", "false"));
-    } else {
-      input.type = q.input_type;
-      if (input.type === "number") input.step = "any";
-    }
-    return {q, input};
-  });
-  const submit = add(profile, "button", "Check eligibility");
-  submit.className = "button";
-  const output = add(review, "div");
-  output.setAttribute("role", "status");
-  profile.onsubmit = async event => {
-    event.preventDefault();
-    const answers = Object.create(null);
-    for (const {q, input} of fields) {
-      if (!input.value.trim()) continue;
-      answers[q.field] = q.input_type === "number" ? input.valueAsNumber :
-        q.input_type === "boolean" ? input.value === "true" : input.value.trim();
-    }
-    submit.disabled = remove.disabled = true;
-    output.textContent = "Checking…";
-    try {
-      const options = {method: "POST", data: {document_id: data.document_id, profile: answers}};
-      const [result, plan] = await Promise.all([
-        request("/eligibility/evaluate", options), request("/action-plan/generate", options)
-      ]);
-      output.replaceChildren();
-      add(output, "h2", result.overall_status.replaceAll("_", " "));
-      for (const item of result.results) {
-        const rule = data.requirements.find(r => r.id === item.requirement_id);
-        add(output, "p", rule.description + " — " + item.explanation);
-      }
-      for (const warning of result.warnings) add(output, "p", warning);
-      showPlan(output, plan, data, originalUrl, add);
-    } catch (error) {
-      output.textContent = error.message;
-    } finally {
-      submit.disabled = remove.disabled = false;
-    }
-  };
-  review.scrollIntoView();
+  const heading = (review.hidden ? upload : review).querySelector("h1");
+  heading.tabIndex = -1;
+  heading.focus({preventScroll:true});
+  window.scrollTo(0, 0);
 }
+
+window.addEventListener("popstate", () => {
+  const page = location.pathname.slice(1).split(".")[0];
+  navigate(page, false);
+});
+
+function present(file, analysis, seconds) {
+  state.file = file;
+  state.document_id = file.document_id;
+  state.analysis = analysis;
+  form.hidden = true;
+  controls.hidden = false;
+  const pages = file.page_count ? file.page_count + (file.page_count === 1 ? " page · " : " pages · ") : "";
+  feedback.textContent = file.filename + " · " + pages + file.character_count +
+    " characters extracted. " + file.warnings.join(" ");
+  document.querySelector("#original").href = API_BASE + "/documents/" + file.document_id + "/preview";
+  const oversized = file.character_count > config.analysis_character_limit;
+  setup.hidden = Boolean(analysis) || (config.analysis_configured && !oversized);
+  setup.textContent = oversized ? "Choose a shorter file for analysis. The text limit is " +
+    config.analysis_character_limit + " characters." :
+    "Local extraction is ready. To enable analysis, set GEMINI_API_KEY and GEMINI_MODEL in .env, restart FastAPI and upload again.";
+  consent.hidden = Boolean(analysis) || !setup.hidden;
+  resume.hidden = !analysis;
+  clearTimeout(expiryTimer);
+  if (seconds < 2147483) expiryTimer = setTimeout(expired, seconds * 1000);
+}
+
+function expired() {
+  clearReview();
+  feedback.textContent = "Your document session ended. Upload a file to start again.";
+  feedback.focus();
+}
+
+async function start() {
+  const id = activeId();
+  form.hidden = true;
+  feedback.textContent = "Connecting to the server…";
+  try {
+    config = await request("/config");
+    document.querySelector("#max-file").textContent = config.max_upload_size_mb + " MB";
+    document.querySelector("#ttl").textContent = config.document_ttl_minutes + " min";
+    source.disabled = false;
+    feedback.textContent = "";
+    if (!id) {
+      form.hidden = false;
+      return;
+    }
+    const snapshot = await request("/documents/" + id);
+    present(snapshot.file, snapshot.analysis, snapshot.remaining_seconds);
+    if (snapshot.analyzing) feedback.textContent += " Analysis in progress. Refresh shortly.";
+    if (location.hash === "#resume") navigate(snapshot.analysis ? "profile" : "upload", false);
+  } catch (error) {
+    if ([403, 404].includes(error.status) && config) return expired();
+    feedback.textContent = error.message + " ";
+    const retry = document.createElement("button");
+    retry.className = "pill";
+    retry.textContent = "Retry connection";
+    retry.onclick = start;
+    feedback.append(retry);
+  }
+}
+
+window.addEventListener("pageshow", event => {
+  if (event.persisted) location.reload();
+});
+start();

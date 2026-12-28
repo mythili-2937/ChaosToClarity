@@ -26,3 +26,10 @@ class DocumentResponse(DocumentRef):
     warnings: list[str] = []
 
 
+
+
+class PublicSettings(BaseModel):
+    max_upload_size_mb: int
+    document_ttl_minutes: int
+    analysis_configured: bool
+    analysis_character_limit: int

@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from google import genai
 from google.genai import types
 
+from ..config import ANALYSIS_CHARACTER_LIMIT
 from .requirement_extractor import Draft, build
 
 SYSTEM = """Summarise the provided document in plain language and extract explicit applicant
@@ -34,7 +35,7 @@ def generate(settings, payload):
 
 
 def analyze(settings, record):
-    if record.info.character_count > 200000:
+    if record.info.character_count > ANALYSIS_CHARACTER_LIMIT:
         raise HTTPException(413)
     payload = json.dumps([{"source_number": i, "text": s.original_text}
                           for i, s in enumerate(record.sources, 1) if s.text], ensure_ascii=False)

@@ -1,5 +1,5 @@
 import { request } from "./api.js";
-import { state } from "./state.js";
+import { state, activeId } from "./state.js";
 
 window.lucide?.createIcons();
 const status = document.querySelector(".status");
@@ -11,4 +11,9 @@ try {
 } catch {
   status.textContent = "Server unavailable. Refresh to retry.";
   status.dataset.state = "error";
+}
+
+if (activeId() && !document.querySelector("#extract") &&
+    ["/profile.html", "/dashboard.html"].includes(location.pathname)) {
+  location.replace("/upload.html#resume");
 }

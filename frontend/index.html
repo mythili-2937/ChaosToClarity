@@ -3,39 +3,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home | ChaosToClarity</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Space+Grotesk:wght@700&amp;display=swap">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/css/variables.css">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/dashboard.css">
 <link rel="stylesheet" href="/css/responsive.css">
-<script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+<script defer src="/assets/icons/lucide.min.js"></script>
 <script type="module" src="/js/main.js"></script>
 </head><body class="home"><div class="wrap">
-<header><a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
-<nav aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/upload.html" >Upload</a><a href="/profile.html" >Profile</a><a href="/dashboard.html" >Dashboard</a></nav></header>
-<main>
-<section class="hero card">
-<span class="eyebrow">B6 · Document review</span>
-<h1>From Information<br>Overload to<br>Informed Decisions.</h1>
-<p>Explore how ChaosToClarity will help you read scholarship notices, check requirements and plan your next steps.</p>
-<a class="button" href="/upload.html">Get Started <i data-lucide="arrow-right"></i></a>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
+<nav aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a></nav>
+<a class="button" aria-label="Upload document" href="/upload.html">Upload document <i data-lucide="arrow-up-right"></i></a>
+</header>
+<main id="content">
+<section class="card intro">
+<div class="copy">
+<span class="kicker"><i data-lucide="sparkles"></i> AI document assistant</span>
+<h1>From information<br>overload to<br><mark>informed</mark> decisions.</h1>
+<p>Turn dense notices into plain language. Check your eligibility, spot exceptions and see what to do next.</p>
+<div class="row">
+<a href="/upload.html" class="button">Get started <i data-lucide="arrow-right"></i></a>
+<a class="link" href="#how">How it works <i data-lucide="arrow-down"></i></a>
+</div>
+</div>
+<img src="/assets/images/review.svg" width="550" height="450" alt="">
 </section>
-<div class="card art" aria-hidden="true">
-<svg viewBox="0 0 400 340" fill="none" stroke="var(--ink)" stroke-width="3">
-<circle cx="200" cy="170" r="148" stroke="var(--muted)" stroke-dasharray="5 8"/>
-<rect x="98" y="54" width="188" height="234" rx="18" fill="var(--blue)" transform="rotate(-19 192 171)"/>
-<g transform="rotate(10 205 168)">
-<rect x="114" y="46" width="188" height="238" rx="18" fill="var(--white)"/>
-<path d="M144 85h68" stroke-width="14"/>
-<path d="M144 120h126m-126 20h98m-98 20h120m-120 20h80m-80 40h104m-104 20h55" stroke-width="7" stroke-linecap="round"/>
-<path d="M138 160h134" stroke="var(--lime)" stroke-width="18" opacity=".65"/>
-</g>
-<circle cx="284" cy="235" r="56" fill="var(--lime)"/>
-<path d="m259 235 17 17 34-37" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M64 41Q64 77 30 77Q64 77 64 113Q64 77 98 77Q64 77 64 41" fill="var(--lime)" stroke="none"/>
-</svg></div>
-<section class="tiles" aria-label="Planned features"><a class="card tile" href="/upload.html"><span class="icon"><i data-lucide="file-text"></i></span><h2>Document upload</h2><p>Start with a PDF or DOCX notice.</p></a><a class="card tile" href="/profile.html"><span class="icon"><i data-lucide="list-checks"></i></span><h2>Personalised questions</h2><p>See which details matter for your application.</p></a><a class="card tile" href="/dashboard.html"><span class="icon"><i data-lucide="scan-search"></i></span><h2>Evidence & actions</h2><p>Trace each next step to its source.</p></a></section>
+<section id="how" aria-label="How it works">
+<article class="card step"><div><span class="icon"><i data-lucide="file-up"></i></span><span>01</span></div>
+<h2>Upload a document</h2><p>Choose a PDF or DOCX, from a scholarship notice to an insurance policy.</p></article>
+<article class="card step"><div><span class="icon"><i data-lucide="scan-text"></i></span><span>02</span></div>
+<h2>Check the fine print</h2><p>Review requirements and hidden conditions alongside quotes from the original.</p></article>
+<article class="card step"><div><span class="icon"><i data-lucide="list-checks"></i></span><span>03</span></div>
+<h2>Plan your next steps</h2><p>Answer a few questions to find eligibility gaps and build a checklist with deadlines.</p></article>
+</section>
+<section class="card faq" id="faq"><h2>Before you upload</h2><div>
+<details><summary>Which documents work best?</summary><p>Use a PDF or DOCX with selectable text, up to 10 MB by default. Scanned images and password-protected files are unsupported.</p></details>
+<details><summary>Who can see my document?</summary><p>Extraction runs on your FastAPI server. Only if you agree does the server send extracted text to Google Gemini. Your profile answers stay on the server. Use documents you have permission to share.</p></details>
+<details><summary>How long is my file kept?</summary><p>Files expire after 60 minutes by default or when the server stops. Delete your document on the upload page to remove it earlier. This does not erase information already sent to Google.</p></details>
+<details><summary>Is the eligibility result official?</summary><p>No. The assistant can miss rules and misinterpret conditions. Check the original notice and confirm your eligibility with the issuer.</p></details>
+</div></section>
 </main>
 <footer><span class="status" role="status">Checking server…</span><a href="/docs">API documentation ↗</a></footer>
 </div></body></html>

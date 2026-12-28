@@ -9,3 +9,9 @@
   --pad:clamp(24px,4vw,64px); --max:1440px;
   --shadow:0 10px 36px #2626260a; --speed:200ms;
 }
+:root {
+  --line:#17171730; --paper:#fff; --soft:#eceffb; --error:#942121;
+  --small:.875rem; --space:clamp(22px,2.3vw,38px);
+  --shadow-button:0 3px 0 var(--ink);
+}
+:root {--scrim:#171717aa}

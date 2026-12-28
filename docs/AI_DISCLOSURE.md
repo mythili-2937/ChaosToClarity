@@ -12,3 +12,7 @@ OpenAI Codex also implemented B1 configuration, application startup, tests and p
 B2 uses PyMuPDF (AGPL or commercial licence) and python-docx (MIT). Review licensing before distribution or deployment. Codex implemented extraction, session storage, upload controls and tests.
 B3 and B4 were implemented with Codex. Runtime analysis uses the Google Gen AI Python SDK and the configured Gemini model only after consent. Eligibility is evaluated locally. Tests use simulated responses.
 B5 and B6 used Codex for extraction heuristics, action generation, tests and OpenAPI documentation. These steps run locally without extra model calls.
+F1 and F2 used Codex for markup, styles, JavaScript, original SVG artwork and Chromium checks. Inter, Space Grotesk and Lucide are now bundled locally with licenses.
+F3 and F4 used Codex for dynamic profile fields, dashboard UI and browser testing with simulated analysis. No real applicant information was used.
+F5 and F6 used Codex for viewer navigation, action export, a source-text preview option, CSS and Playwright checks with synthetic sources. Playwright is an optional development dependency.
+C2 and C3 used Codex for public settings, session recovery, integration fixes and synthetic end-to-end checks. The browser suite intercepts SDK transport in the test process only.

@@ -43,3 +43,5 @@ class Settings(BaseModel):
 def load_settings(env_file: Path = ROOT / ".env") -> Settings:
     values = {**dotenv_values(env_file), **os.environ}
     return Settings.model_validate({k: values[k] for k in Settings.model_fields if k in values})
+
+ANALYSIS_CHARACTER_LIMIT = 200_000

@@ -36,6 +36,37 @@
         }
       }
     },
+    "/api/v1/config": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Read public interface settings",
+        "operationId": "public_settings_api_v1_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSettings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/documents/upload": {
       "post": {
         "tags": [
@@ -134,6 +165,7 @@
           "document"
         ],
         "summary": "Preview",
+        "description": "Original file by default. Pass source for one numbered page or paragraph as JSON.",
         "operationId": "preview_api_v1_documents__document_id__preview_get",
         "parameters": [
           {
@@ -144,12 +176,34 @@
               "type": "string",
               "title": "Document Id"
             }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "Original file for its owning session",
             "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcePreview"
+                }
+              },
               "application/pdf": {
                 "schema": {
                   "type": "string",
@@ -232,6 +286,76 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Deletion"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "document"
+        ],
+        "summary": "Restore an owned document and any cached analysis without calling Gemini",
+        "operationId": "restore_api_v1_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSnapshot"
                 }
               }
             }
@@ -1164,6 +1288,34 @@
         ],
         "title": "ProfileRequest"
       },
+      "PublicSettings": {
+        "properties": {
+          "max_upload_size_mb": {
+            "type": "integer",
+            "title": "Max Upload Size Mb"
+          },
+          "document_ttl_minutes": {
+            "type": "integer",
+            "title": "Document Ttl Minutes"
+          },
+          "analysis_configured": {
+            "type": "boolean",
+            "title": "Analysis Configured"
+          },
+          "analysis_character_limit": {
+            "type": "integer",
+            "title": "Analysis Character Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_upload_size_mb",
+          "document_ttl_minutes",
+          "analysis_configured",
+          "analysis_character_limit"
+        ],
+        "title": "PublicSettings"
+      },
       "Requirement": {
         "properties": {
           "id": {
@@ -1232,6 +1384,71 @@
           "evidence_ids"
         ],
         "title": "Requirement"
+      },
+      "ReviewSnapshot": {
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/UploadResponse"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Analysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remaining_seconds": {
+            "type": "integer",
+            "title": "Remaining Seconds"
+          },
+          "analyzing": {
+            "type": "boolean",
+            "title": "Analyzing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "analysis",
+          "remaining_seconds",
+          "analyzing"
+        ],
+        "title": "ReviewSnapshot"
+      },
+      "SourcePreview": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "paragraph"
+            ],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "total",
+          "text",
+          "kind"
+        ],
+        "title": "SourcePreview"
       },
       "UploadResponse": {
         "properties": {

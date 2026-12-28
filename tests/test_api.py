@@ -7,7 +7,7 @@ client = TestClient(app)
 
 def test_openapi():
     spec = client.get("/openapi.json").json()
-    assert len(spec["paths"]) == 7
+    assert len(spec["paths"]) == 8
     for path, methods in spec["paths"].items():
         assert path.startswith("/api/v1/")
         for operation in methods.values():

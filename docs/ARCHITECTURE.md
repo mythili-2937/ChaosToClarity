@@ -32,3 +32,10 @@ The evidence validator matches the supplied citation at the given source positio
 The local action generator checks the server-held rules against the supplied profile. High priority covers mandatory gaps, unresolved mandatory rules, exceptions, unclear dates and dates within seven days or already past by server calendar. Later dates and supporting documents receive medium priority. Optional issues receive low priority. Actions never assign a date to an unrelated document request.
 
 The API uses typed OpenAPI responses, including a shared error envelope. Refresh docs/openapi.json from /openapi.json after contract changes.
+F3 and F4 use the History API for in-memory profile and dashboard navigation. URLs contain only view names. Profile and checklist state stays in JavaScript memory. Changes invalidate prior results and submission requests eligibility and actions from the server together.
+
+## C2 and C3 integration
+
+The upload page reads public configuration before enabling file selection. The browser saves only the document ID in sessionStorage. On refresh it requests the owner-scoped snapshot. The dashboard intentionally falls back to the profile form because personalised data is memory-only. The server remains authoritative for ownership and expiry. Each evaluation requests eligibility and actions together. An interrupted request leaves the form editable. Local server restarts discard all records.
+
+The browser tests run a separate loopback server with synthetic data and replace the Gemini SDK HTTP transport. They cover both successful and interrupted requests. This verifies client request construction and response handling but cannot establish live account availability or model accuracy.

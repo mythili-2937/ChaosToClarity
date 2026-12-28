@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from typing import Literal
 from .common import DocumentResponse
+from .analysis import Analysis
 
 
 class UploadResponse(DocumentResponse):
@@ -23,3 +24,17 @@ class Source(BaseModel):
 class Deletion(BaseModel):
     document_id: str
     status: Literal["deleted"]
+
+
+class SourcePreview(BaseModel):
+    number: int
+    total: int
+    text: str
+    kind: Literal["page", "paragraph"]
+
+
+class ReviewSnapshot(BaseModel):
+    file: UploadResponse
+    analysis: Analysis | None
+    remaining_seconds: int
+    analyzing: bool

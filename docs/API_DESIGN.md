@@ -1,10 +1,12 @@
 # HTTP contracts
 
-Base path /api/v1. Use same-origin requests. Swagger is available at /docs and machine-readable schemas at /openapi.json. All seven operations are active. [Download the OpenAPI specification](openapi.json) for client tooling.
+Base path /api/v1. Use same-origin requests. Swagger is available at /docs and machine-readable schemas at /openapi.json. All nine operations are active. [Download the OpenAPI specification](openapi.json) for client tooling.
 
 | Method and path | Input | Intended success |
 |---|---|---|
 | GET /health | none | {"status":"ok","service":"ChaosToClarity","version":"0.1.0"} |
+| GET /config | none | Public upload size, lifetime, text limit and analysis configuration flag |
+| GET /documents/{document_id} | owner session and path ID | File metadata, cached analysis or null, remaining seconds and analyzing flag |
 | POST /documents/upload | multipart/form-data field file | UploadResponse; DOCX page_count may be null |
 | POST /documents/analyze | DocumentRef | Analysis |
 | POST /eligibility/evaluate | ProfileRequest | Evaluation |
@@ -231,3 +233,13 @@ with httpx.Client(base_url="http://127.0.0.1:8000/api/v1/", timeout=90) as clien
 | page_count | integer or null | yes |
 | character_count | integer | yes |
 | status | extracted | yes |
+
+## F5 · Source text preview
+
+GET /api/v1/documents/{document_id}/preview retains the binary response by default. Append ?source=1 for the first PDF page or DOCX paragraph. The JSON response contains number, total, kind (page or paragraph) and text. Positions start at one and include blank sources. The same owner cookie is required. A nonpositive position returns 422, a missing position beyond the document returns 404 and a different session returns 403. Source responses use private, no-store.
+
+## C2 · Session recovery
+
+GET /api/v1/config returns max_upload_size_mb, document_ttl_minutes, analysis_character_limit and analysis_configured. The boolean indicates both fields are present. It does not validate the credentials, model or quota. The endpoint returns no secrets.
+
+GET /api/v1/documents/{document_id} returns a private, uncached ReviewSnapshot with file, analysis, remaining_seconds and analyzing. It never triggers inference, refreshes the expiry deadline or stores profile answers. Missing, expired and deleted records return 404. An invalid owner cookie returns 403. The session cookie path is /api/v1.

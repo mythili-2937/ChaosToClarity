@@ -3,51 +3,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Upload | ChaosToClarity</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Space+Grotesk:wght@700&amp;display=swap">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/css/variables.css">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/dashboard.css">
 <link rel="stylesheet" href="/css/responsive.css">
-<script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+<script defer src="/assets/icons/lucide.min.js"></script>
 <script type="module" src="/js/main.js"></script>
 </head><body class="upload"><div class="wrap">
-<header><a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
-<nav aria-label="Main"><a href="/" >Home</a><a href="/upload.html" aria-current="page">Upload</a><a href="/profile.html" >Profile</a><a href="/dashboard.html" >Dashboard</a></nav></header>
-<main>
-<section class="hero card">
-<span class="eyebrow">B6 · Document review</span>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a></nav>
+<a class="button" aria-label="Upload document" href="/upload.html">Upload document <i data-lucide="arrow-up-right"></i></a>
+</header>
+<main id="content">
+<section class="card uploader">
+<span class="kicker"><i data-lucide="file-up"></i> Document workspace</span>
 <h1>Upload a document</h1>
-<p>Choose a PDF or DOCX with selectable text. Extraction runs locally. Gemini analysis is optional.</p>
-<form id="extract">
-<label for="source">Document (10 MB default limit)</label>
-<input id="source" type="file" name="file" accept=".pdf,.docx" required>
-<button class="button">Extract text</button>
-</form>
-<p id="feedback" role="status"></p>
-<div id="controls" hidden>
-<a id="original" target="_blank" rel="noopener">Open original</a>
-<button id="remove" type="button">Delete document</button>
-<form id="consent"><label><input type="checkbox" required> Send extracted text to Google Gemini for analysis. I have permission to share it.</label><button class="button">Analyse with Gemini</button></form>
+<p>Choose one file with selectable text to get started.</p>
+<form id="extract" hidden>
+<label id="drop">
+<input type="file" id="source" name="file" accept=".pdf,.docx" aria-label="Choose PDF or DOCX">
+<span class="icon"><i data-lucide="cloud-upload"></i></span>
+<strong>Drop your file here</strong>
+<span>or <u>browse files</u></span>
+<small>PDF or DOCX · Up to <span id="max-file">the configured limit</span></small>
+</label>
+<div id="selection" hidden>
+<span class="icon"><i data-lucide="file-text"></i></span>
+<div><strong id="filename"></strong><small id="metadata"></small></div>
+<button type="button" id="clear" aria-label="Remove selected file"><i data-lucide="x"></i></button>
 </div>
-<script type="module" src="/js/upload.js"></script>
+<progress id="progress" max="100" hidden aria-label="Upload progress"></progress>
+<button class="button" id="send" disabled>Upload &amp; extract <i data-lucide="arrow-right"></i></button>
+</form>
+<p id="feedback" role="status" tabindex="-1"></p>
+<div id="controls" hidden>
+<div class="row"><a class="link" id="original" target="_blank" rel="noopener">Open original <i data-lucide="external-link"></i></a>
+<button id="remove" type="button">Delete document</button></div>
+<p id="setup" class="notice" hidden></p>
+<form id="consent"><label><input type="checkbox" required> I have permission to send the extracted text to Google Gemini for analysis.</label><button class="button">Analyse with Gemini <i data-lucide="sparkles"></i></button></form>
+</div>
 </section>
-<div class="card art" aria-hidden="true">
-<svg viewBox="0 0 400 340" fill="none" stroke="var(--ink)" stroke-width="3">
-<circle cx="200" cy="170" r="148" stroke="var(--muted)" stroke-dasharray="5 8"/>
-<rect x="98" y="54" width="188" height="234" rx="18" fill="var(--blue)" transform="rotate(-19 192 171)"/>
-<g transform="rotate(10 205 168)">
-<rect x="114" y="46" width="188" height="238" rx="18" fill="var(--white)"/>
-<path d="M144 85h68" stroke-width="14"/>
-<path d="M144 120h126m-126 20h98m-98 20h120m-120 20h80m-80 40h104m-104 20h55" stroke-width="7" stroke-linecap="round"/>
-<path d="M138 160h134" stroke="var(--lime)" stroke-width="18" opacity=".65"/>
-</g>
-<circle cx="284" cy="235" r="56" fill="var(--lime)"/>
-<path d="m259 235 17 17 34-37" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M64 41Q64 77 30 77Q64 77 64 113Q64 77 98 77Q64 77 64 41" fill="var(--lime)" stroke="none"/>
-</svg></div>
-<section id="review" class="card" hidden aria-label="Document review"></section>
-<section class="tiles" aria-label="Planned features"><a class="card tile" href="/upload.html"><span class="icon"><i data-lucide="file-text"></i></span><h2>Document upload</h2><p>Start with a PDF or DOCX notice.</p></a><a class="card tile" href="/profile.html"><span class="icon"><i data-lucide="list-checks"></i></span><h2>Personalised questions</h2><p>See which details matter for your application.</p></a><a class="card tile" href="/dashboard.html"><span class="icon"><i data-lucide="scan-search"></i></span><h2>Evidence & actions</h2><p>Trace each next step to its source.</p></a></section>
+<aside>
+<section class="card privacy"><span class="icon"><i data-lucide="shield-check"></i></span>
+<h2>You control what you share</h2>
+<p>Text extraction runs on your server. Sharing text with Gemini requires your permission.</p>
+<p>Delete your file here or let it expire automatically after <span id="ttl">the configured time</span>.</p></section>
+<section class="card hints"><span class="icon"><i data-lucide="lightbulb"></i></span>
+<h2>For a clearer result</h2>
+<p>Use an unlocked document. If you can’t select or copy the text, try exporting a text-based version first.</p></section>
+</aside>
+
 </main>
+<main id="review" class="workspace" hidden aria-label="Document review"></main>
+<script type="module" src="/js/upload.js"></script>
 <footer><span class="status" role="status">Checking server…</span><a href="/docs">API documentation ↗</a></footer>
 </div></body></html>

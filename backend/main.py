@@ -75,11 +75,18 @@ async def handle_error(request, exc):
         405: ("METHOD_NOT_ALLOWED", "Unsupported method."),
         413: ("FILE_TOO_LARGE", "File too large."),
         415: ("INVALID_FILE_TYPE", "Only PDF and DOCX are supported."),
-        422: ("VALIDATION_ERROR", "Invalid or unreadable document. Use an unlocked PDF or DOCX with selectable text."),
+        422: ("VALIDATION_ERROR", "Check the request fields and try again."),
         501: ("NOT_IMPLEMENTED", getattr(exc, "detail", "Unavailable.")),
         500: ("INTERNAL_ERROR", "Internal server error."),
         503: ("SERVICE_UNAVAILABLE", "Service unavailable. For analysis, check the Gemini key, model and quota."),
     }.get(status, ("REQUEST_ERROR", "Request failed."))
+    if request.url.path.endswith("/documents/analyze"):
+        if status == 413:
+            message = "Too much text for analysis. Try a shorter document."
+        elif status == 409:
+            message = "Analysis is still running. Please retry shortly."
+    if status == 503 and request.url.path.endswith("/documents/upload"):
+        message = "Document storage is full. Delete a previous upload or retry later."
     body = ErrorResponse(error=ErrorDetail(code=code, message=message))
     headers = exc.headers if isinstance(exc, HTTPException) else None
     return JSONResponse(body.model_dump(), status_code=status, headers=headers)

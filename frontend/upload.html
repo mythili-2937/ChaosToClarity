@@ -16,10 +16,20 @@
 <nav aria-label="Main"><a href="/" >Home</a><a href="/upload.html" aria-current="page">Upload</a><a href="/profile.html" >Profile</a><a href="/dashboard.html" >Dashboard</a></nav></header>
 <main>
 <section class="hero card">
-<span class="eyebrow">C1 · Foundation preview</span>
+<span class="eyebrow">B2 · Document extraction</span>
 <h1>Upload a document</h1>
-<p>Uploads are disabled in C1. PDF and DOCX support will arrive with document extraction and the upload interface.</p>
-<a class="button" href="/profile.html">Explore profile <i data-lucide="arrow-right"></i></a>
+<p>Choose a PDF or DOCX with selectable text. Extraction runs locally. No data goes to Gemini.</p>
+<form id="extract">
+<label for="source">Document (10 MB default limit)</label>
+<input id="source" type="file" name="file" accept=".pdf,.docx" required>
+<button class="button">Extract text</button>
+</form>
+<p id="feedback" role="status"></p>
+<div id="controls" hidden>
+<a id="original" target="_blank" rel="noopener">Open original</a>
+<button id="remove" type="button">Delete document</button>
+</div>
+<script type="module" src="/js/upload.js"></script>
 </section>
 <div class="card art" aria-hidden="true">
 <svg viewBox="0 0 400 340" fill="none" stroke="var(--ink)" stroke-width="3">

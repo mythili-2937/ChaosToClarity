@@ -4,7 +4,7 @@ from ..schemas.common import ErrorResponse, unavailable
 
 
 class FoundationRoute(APIRoute):
-    """Keep typed Swagger contracts without parsing files or profiles in C1."""
+    """Keep typed Swagger contracts without parsing files or profiles in B1."""
 
     def get_route_handler(self):
         async def pending(request):

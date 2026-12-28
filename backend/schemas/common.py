@@ -28,4 +28,4 @@ class DocumentResponse(DocumentRef):
 
 
 def unavailable(feature: str) -> NoReturn:
-    raise HTTPException(501, f"{feature} is unavailable in C1.")
+    raise HTTPException(501, f"{feature} is unavailable in B2.")

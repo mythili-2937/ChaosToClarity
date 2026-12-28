@@ -1,6 +1,6 @@
 # HTTP contracts
 
-Base path /api/v1. Use same-origin requests. Swagger is available at /docs and machine-readable schemas at /openapi.json. Only health returns a live success response. All six other operations currently return 501, including requests without bodies. Their success shapes below are reserved.
+Base path /api/v1. Use same-origin requests. Swagger is available at /docs and machine-readable schemas at /openapi.json. Health, upload, original preview and deletion are active. Analysis, eligibility and action planning return 501.
 
 | Method and path | Input | Intended success |
 |---|---|---|
@@ -10,21 +10,21 @@ Base path /api/v1. Use same-origin requests. Swagger is available at /docs and m
 | POST /eligibility/evaluate | ProfileRequest | Evaluation |
 | POST /action-plan/generate | ProfileRequest | ActionPlan |
 | GET /documents/{document_id}/preview | owner session and path ID | original document bytes |
-| DELETE /documents/{document_id} | owner session and path ID | remove document and analysis, body unspecified |
+| DELETE /documents/{document_id} | owner session and path ID | remove document and analysis, JSON with document_id and status deleted |
 
 JSON bodies use the same keys in JavaScript and Python. The profile object maps dynamic field names to JSON values. Unspecified list item types remain flexible pending module design. PDF evidence uses one-based page_number and DOCX uses one-based paragraph_number. Supply exactly one. Every requirement needs an evidence ID. Evidence authenticity is checked in a later module.
 
 ## Error envelope
 
 ```json
-{"error":{"code":"NOT_IMPLEMENTED","message":"Document deletion is unavailable in C1.","details":null}}
+{"error":{"code":"NOT_IMPLEMENTED","message":"AI document analysis is unavailable in B2.","details":null}}
 ```
 
 Planned status vocabulary includes 200 success, 400 invalid request, 403 access denied, 404 missing document, 413 oversized upload, 415 unsupported type, 422 validation failure, 500 internal error, 501 unimplemented and 503 AI unavailable.
 
 ## Shared JSON field reference
 
-Types come from the C1 models. JsonValue means any JSON value. Dates use YYYY-MM-DD.
+Types come from the B1 models. JsonValue means any JSON value. Dates use YYYY-MM-DD.
 
 ### ActionItem 
 
@@ -170,3 +170,9 @@ Types come from the C1 models. JsonValue means any JSON value. Dates use YYYY-MM
 | page_count | integer or null | yes |
 | character_count | integer | yes |
 | status | string | yes |
+
+## B2 document lifecycle
+
+POST /documents/upload uses multipart field file and returns UploadResponse with an HttpOnly SameSite Strict ctc_session cookie. Send the same cookie on preview and deletion. PDF preview is inline and DOCX is an attachment. Missing and expired IDs return 404, another owner gets 403. A successful DELETE returns 200. Character counts sum cleaned source lengths without inserted separators.
+
+The default file limit is 10 MiB plus 64 KiB multipart overhead. DOCX archives are limited to 2,000 entries and 50 MiB uncompressed. Extraction is bounded to 500 PDF pages, 100,000 paragraphs and five million raw characters. Oversize requests return 413. Unsupported formats return 415. Invalid, locked and textless documents return 400. Missing fields return 422. At capacity the server returns 503.

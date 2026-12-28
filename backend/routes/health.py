@@ -1,10 +1,9 @@
-from fastapi import APIRouter
-from ..config import APP_NAME
+from fastapi import APIRouter, Request
 from ..schemas.common import Health
 
 router = APIRouter()
 
 
 @router.get("/health")
-def health() -> Health:
-    return Health(service=APP_NAME)
+def health(request: Request) -> Health:
+    return Health(service=request.app.title, version=request.app.version)

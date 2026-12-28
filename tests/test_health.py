@@ -18,13 +18,12 @@ def test_pages(path):
 
 
 @pytest.mark.parametrize("method,path", [
-    ("POST", "documents/upload"), ("POST", "documents/analyze"),
+    ("POST", "documents/analyze"),
     ("POST", "eligibility/evaluate"), ("POST", "action-plan/generate"),
-    ("GET", "documents/demo/preview"), ("DELETE", "documents/demo")
 ])
 def test_pending(method, path):
     response = client.request(method, "/api/v1/" + path)
     assert response.status_code == 501
     error = response.json()["error"]
     assert error["code"] == "NOT_IMPLEMENTED"
-    assert "C1" in error["message"] and error["details"] is None
+    assert "B2" in error["message"] and error["details"] is None

@@ -8,3 +8,13 @@ Linux, Python 3.12.14. A fresh virtual environment installed backend/requirement
 - The API reference was checked against generated OpenAPI models. The shells contain planned feature descriptions and no analysis results. The example credential is empty.
 
 Windows VS Code F5, debugger breakpoints, physical devices, other browsers and full accessibility compliance remain unverified. Recheck locally with the README steps. Future services and deployment are outside this test scope.
+
+## B1 verification
+
+22 tests passed on Linux with the same TestClient deprecation warning. Added checks for configuration validation, environment precedence, startup directory creation, secret masking and private file isolation. From an extracted archive, installed dependencies into a fresh .venv using the task arguments and ran pytest and the launch configuration's Uvicorn command. All four pages, Swagger, OpenAPI and health returned 200 on port 8000. Shutdown completed. Windows F5 and debugger integration remain unverified.
+
+## B2 verification
+
+An extracted ZIP on Linux passed 32 pytest cases with one Starlette TestClient deprecation warning. The fresh virtual environment installed the dependency task requirements. The launch configuration's Uvicorn arguments served health, pages, Swagger and OpenAPI on port 8000. Windows F5 was not exercised.
+
+Synthetic tests covered PDF page and DOCX paragraph references, table text, exact original bytes, cross-session denial, expiry, deletion, size limits, invalid names, type mismatch, encrypted PDFs and textless PDFs. Headless Chromium at 375 px with external resources blocked uploaded and deleted both formats, displaying 11 characters for the PDF with a blank second page and 17 for the DOCX. OCR and AI were not tested or implemented.

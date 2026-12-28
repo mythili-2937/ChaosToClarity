@@ -1,21 +1,42 @@
-from fastapi import UploadFile, Response
-from . import pending_router
+from fastapi import APIRouter, HTTPException, Request, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
+
 from ..schemas.document import UploadResponse
+from ..services.document_extractor import extract
 
-router = pending_router()
-
-
-@router.post("/documents/upload", summary="Document upload and extraction")
-def upload(file: UploadFile) -> UploadResponse:
-    ...
+router = APIRouter(prefix="/documents")
+COOKIE = "ctc_session"
 
 
-@router.get("/documents/{document_id}/preview", summary="Original document preview",
-            response_class=Response)
-def preview(document_id: str) -> Response:
-    ...
+@router.post("/upload")
+async def upload(request: Request, response: Response, file: UploadFile) -> UploadResponse:
+    limit = request.app.state.settings.MAX_UPLOAD_SIZE_MB * 1024**2
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(413)
+    name = file.filename or ""
+    result = await run_in_threadpool(extract, name, data)
+    info, owner = request.app.state.documents.save(request.cookies.get(COOKIE), name, data, *result)
+    response.set_cookie(COOKIE, owner, httponly=True, samesite="strict",
+                        secure=request.url.scheme == "https", path="/api/v1")
+    response.headers["Cache-Control"] = "no-store"
+    return info
 
 
-@router.delete("/documents/{document_id}", summary="Document deletion", response_class=Response)
-def delete(document_id: str) -> Response:
-    ...
+@router.get("/{document_id}/preview", response_class=Response)
+async def preview(document_id: str, request: Request) -> Response:
+    item = request.app.state.documents.get(document_id, request.cookies.get(COOKIE))
+    pdf = item.info.file_type == "pdf"
+    mime = "application/pdf" if pdf else (
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    return Response(item.data, media_type=mime, headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": 'inline; filename="original.pdf"' if pdf else
+                               'attachment; filename="original.docx"',
+    })
+
+
+@router.delete("/{document_id}")
+async def delete(document_id: str, request: Request):
+    request.app.state.documents.delete(document_id, request.cookies.get(COOKIE))
+    return {"document_id": document_id, "status": "deleted"}

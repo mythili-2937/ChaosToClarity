@@ -1,6 +1,6 @@
 # Architecture
 
-Uvicorn runs backend.main:app. FastAPI registers routers before mounting frontend at /. Absolute paths derive from backend/config.py. Browser ES modules call /api/v1 via js/api.js. State lives in page memory and clears on navigation. The public mount excludes backend configuration. Only health has a working handler.
+Uvicorn runs backend.main:app. FastAPI registers routers before mounting frontend at /. Absolute paths derive from backend/config.py. Browser ES modules call /api/v1 via js/api.js. State lives in page memory and clears on navigation. The public mount excludes backend configuration. Health and document operations are live.
 
 FoundationRoute short-circuits requests before body parsing. To enable one operation, move its decorator to a regular APIRouter, implement its handler and register that router before static files. Retain the response model and replace the corresponding 501 test. Keep the other routes pending.
 
@@ -13,4 +13,11 @@ FoundationRoute short-circuits requests before body parsing. To enable one opera
 5. Recompute eligibility in Python using compatible units and types. Missing values, unsupported comparisons, unclear exceptions and unverified evidence require needs_verification. A confirmed mandatory failure takes precedence and yields eligibility_gap_detected. Otherwise unresolved or absent mandatory requirements yield needs_verification. Only a nonempty set of verified, satisfied mandatory rules yields meets_extracted_requirements. Optional failures alone cannot disqualify anyone.
 6. Rank actions by verified conditions, gaps and actual deadlines. Link results to sources on the dashboard.
 
-These processing and document protections are future work. C1 accepts no files for processing.
+These processing and document protections are future work. B2 implements document handling as described below.
+
+## B1 startup
+
+create_app accepts validated Settings for isolated tests. Each instance keeps its immutable configuration on app.state.settings. The lifespan handler checks the landing page and prepares the private upload directory. The API stays at version 0.1.0. Exception handlers standardise validation, HTTP and internal error responses. The same-origin browser client needs no cross-origin permissions.
+## B2 storage
+
+The document router calls extraction in a worker thread. PyMuPDF operations share a lock. The event loop owns app.state.documents. Use its get method with the ID and session cookie to retrieve sources. Each source carries raw and cleaned text and a one-based PDF page or DOCX paragraph reference. Originals and sources expire together in memory. See README for limits.

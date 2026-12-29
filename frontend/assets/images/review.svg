@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 450" fill="none" stroke="#171717" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="spark" d="M0-32Q3-3 27 0Q3 3 0 32Q-3 3-27 0Q-3-3 0-32Z"/>
+<pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#171717" stroke="none"/></pattern>
+</defs>
+<path fill="#B8C6F5" stroke="none" d="M86 168C56 54 202 24 261 74C337-39 508 65 460 179C598 228 475 410 363 368C316 456 137 432 140 344C-12 357-17 198 86 168Z"/>
+<ellipse cx="258" cy="230" rx="245" ry="91" transform="rotate(-29 258 230)" stroke-width="2" stroke-dasharray="7 9"/>
+<path d="M43 293q68 88 173 75l-30 48Q72 410 43 293" stroke="none" fill="url(#dots)"/>
+<g transform="rotate(-18 242 225)">
+<rect x="136" y="87" width="211" height="279" rx="15" fill="#171717"/>
+<rect x="126" y="79" width="211" height="279" rx="15" fill="#F3E8CE"/>
+</g>
+<g transform="rotate(7 248 215)">
+<path d="M150 61h161l53 53v211q0 18-18 18H150q-16 0-16-16V77q0-16 16-16Z" fill="#171717" transform="translate(7 8)"/>
+<path d="M150 61h161l53 53v211q0 18-18 18H150q-16 0-16-16V77q0-16 16-16Z" fill="#fff"/>
+<path d="M311 61v40q0 13 13 13h40" fill="#B8C6F5"/>
+<path d="M166 106h83" stroke-width="15"/>
+<path d="M166 147h151m-151 24h114m-114 22h144m-144 29h134m-134 26h155m-155 25h112m-112 27h73" stroke-width="7"/>
+<path d="M157 258l110-7-1 29-110 6" fill="#C4FF61" stroke="none"/>
+<path d="M166 273h112" stroke-width="7"/>
+</g>
+<g transform="rotate(-40 340 222)">
+<path d="M328 292h24v59h-24z" fill="#F9F9F7"/>
+<rect x="318" y="322" width="44" height="115" rx="20" fill="#171717"/>
+<path d="M328 345v63" stroke="#F9F9F7"/>
+<circle cx="340" cy="230" r="94" fill="#171717"/>
+<circle cx="340" cy="222" r="94" fill="#C4FF61"/>
+<circle cx="340" cy="222" r="75" fill="#F9F9F7"/>
+<path d="M281 216q4-35 42-49" stroke="#B8C6F5" stroke-width="8"/>
+<path d="M304 208v34l76-6" stroke-width="17"/>
+</g>
+<use href="#spark" x="446" y="85" fill="#C4FF61"/>
+<use href="#spark" x="69" y="238" fill="#F9F9F7"/>
+<use href="#spark" transform="translate(365 378) scale(.62)" fill="#171717"/>
+<path d="M72 119 48 103m39 0L75 72m371 181 32 4m-35 11 24 16"/>
+<circle cx="127" cy="43" r="8" fill="#C4FF61"/>
+<circle cx="490" cy="192" r="6" fill="#171717"/>
+</svg>

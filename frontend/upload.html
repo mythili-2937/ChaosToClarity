@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload | ChaosToClarity</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script defer src="/assets/icons/lucide.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+</head><body class="upload"><div class="wrap">
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a></nav>
+<a class="button" aria-label="Upload document" href="/upload.html">Upload document <i data-lucide="arrow-up-right"></i></a>
+</header>
+<main id="content">
+<section class="card uploader">
+<span class="kicker"><i data-lucide="file-up"></i> Document workspace</span>
+<h1>Upload a document</h1>
+<p>Choose one file with selectable text to get started.</p>
+<form id="extract">
+<label id="drop">
+<input type="file" id="source" name="file" accept=".pdf,.docx" aria-label="Choose PDF or DOCX">
+<span class="icon"><i data-lucide="cloud-upload"></i></span>
+<strong>Drop your file here</strong>
+<span>or <u>browse files</u></span>
+<small>PDF or DOCX · Up to 10 MB by default</small>
+</label>
+<div id="selection" hidden>
+<span class="icon"><i data-lucide="file-text"></i></span>
+<div><strong id="filename"></strong><small id="metadata"></small></div>
+<button type="button" id="clear" aria-label="Remove selected file"><i data-lucide="x"></i></button>
+</div>
+<progress id="progress" max="100" hidden aria-label="Upload progress"></progress>
+<button class="button" id="send" disabled>Upload &amp; extract <i data-lucide="arrow-right"></i></button>
+</form>
+<p id="feedback" role="status" tabindex="-1"></p>
+<div id="controls" hidden>
+<div class="row"><a class="link" id="original" target="_blank" rel="noopener">Open original <i data-lucide="external-link"></i></a>
+<button id="remove" type="button">Delete document</button></div>
+<form id="consent"><label><input type="checkbox" required> I have permission to send the extracted text to Google Gemini for analysis.</label><button class="button">Analyse with Gemini <i data-lucide="sparkles"></i></button></form>
+</div>
+</section>
+<aside>
+<section class="card privacy"><span class="icon"><i data-lucide="shield-check"></i></span>
+<h2>You control what you share</h2>
+<p>Text extraction runs on your server. Sharing text with Gemini requires your permission.</p>
+<p>Delete your file here or let it expire automatically after 60 minutes by default.</p></section>
+<section class="card hints"><span class="icon"><i data-lucide="lightbulb"></i></span>
+<h2>For a clearer result</h2>
+<p>Use an unlocked document. If you can’t select or copy the text, try exporting a text-based version first.</p></section>
+</aside>
+
+</main>
+<main id="review" class="workspace" hidden aria-label="Document review"></main>
+<script type="module" src="/js/upload.js"></script>
+<footer><span class="status" role="status">Checking server…</span><a href="/docs">API documentation ↗</a></footer>
+</div></body></html>

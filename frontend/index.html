@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | ChaosToClarity</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script defer src="/assets/icons/lucide.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+</head><body class="home"><div class="wrap">
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
+<nav aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a></nav>
+<a class="button" aria-label="Upload document" href="/upload.html">Upload document <i data-lucide="arrow-up-right"></i></a>
+</header>
+<main id="content">
+<section class="card intro">
+<div class="copy">
+<span class="kicker"><i data-lucide="sparkles"></i> AI document assistant</span>
+<h1>From information<br>overload to<br><mark>informed</mark> decisions.</h1>
+<p>Turn dense notices into plain language. Check your eligibility, spot exceptions and see what to do next.</p>
+<div class="row">
+<a href="/upload.html" class="button">Get started <i data-lucide="arrow-right"></i></a>
+<a class="link" href="#how">How it works <i data-lucide="arrow-down"></i></a>
+</div>
+</div>
+<img src="/assets/images/review.svg" width="550" height="450" alt="">
+</section>
+<section id="how" aria-label="How it works">
+<article class="card step"><div><span class="icon"><i data-lucide="file-up"></i></span><span>01</span></div>
+<h2>Upload a document</h2><p>Choose a PDF or DOCX, from a scholarship notice to an insurance policy.</p></article>
+<article class="card step"><div><span class="icon"><i data-lucide="scan-text"></i></span><span>02</span></div>
+<h2>Check the fine print</h2><p>Review requirements and hidden conditions alongside quotes from the original.</p></article>
+<article class="card step"><div><span class="icon"><i data-lucide="list-checks"></i></span><span>03</span></div>
+<h2>Plan your next steps</h2><p>Answer a few questions to find eligibility gaps and build a checklist with deadlines.</p></article>
+</section>
+<section class="card faq" id="faq"><h2>Before you upload</h2><div>
+<details><summary>Which documents work best?</summary><p>Use a PDF or DOCX with selectable text, up to 10 MB by default. Scanned images and password-protected files are unsupported.</p></details>
+<details><summary>Who can see my document?</summary><p>Extraction runs on your FastAPI server. Only if you agree does the server send extracted text to Google Gemini. Your profile answers stay on the server. Use documents you have permission to share.</p></details>
+<details><summary>How long is my file kept?</summary><p>Files expire after 60 minutes by default or when the server stops. Delete your document on the upload page to remove it earlier. This does not erase information already sent to Google.</p></details>
+<details><summary>Is the eligibility result official?</summary><p>No. The assistant can miss rules and misinterpret conditions. Check the original notice and confirm your eligibility with the issuer.</p></details>
+</div></section>
+</main>
+<footer><span class="status" role="status">Checking server…</span><a href="/docs">API documentation ↗</a></footer>
+</div></body></html>

@@ -1,0 +1,131 @@
+import { state } from "./state.js";
+import { add, panel, sources } from "./profile.js";
+
+const statuses = {
+  meets_extracted_requirements: "Extracted requirements met",
+  eligibility_gap_detected: "Eligibility gap detected",
+  needs_verification: "Needs verification"
+};
+const labels = {satisfied: "Met", not_satisfied: "Gap", needs_verification: "Check"};
+const operators = {gte:"≥", lte:"≤", gt:">", lt:"<", eq:"=", neq:"≠", in:"one of",
+  not_in:"excluding", exists:"Value needed", manual_review:"Manual review"};
+
+function display(value) {
+  if (Array.isArray(value)) return value.map(display).join(", ");
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  return String(value ?? "Not provided");
+}
+
+function requirements(parent, analysis, result) {
+  const box = panel(parent, "Eligibility breakdown", "list-filter");
+  if (!result.results.length) {
+    add(box, "p", "No requirements found. Confirm eligibility with the issuer.");
+    return;
+  }
+  const filters = add(box, "div", "", "filters");
+  const list = add(box, "div");
+  const select = status => {
+    for (const button of filters.children) button.setAttribute("aria-pressed", button.value === status);
+    list.replaceChildren();
+    for (const item of result.results) {
+      if (status && status !== item.status) continue;
+      const rule = analysis.requirements.find(r => r.id === item.requirement_id);
+      const row = add(list, "article", "", "entry");
+      const line = add(row, "div", "", "split");
+      add(line, "small", rule.mandatory ? "Mandatory" : "Optional");
+      add(line, "strong", labels[item.status], "badge " + item.status);
+      add(row, "h3", rule.description);
+      const unit = rule.unit ? " " + rule.unit : "";
+      const expected = item.expected_value == null ? "" : " " + display(item.expected_value) + unit;
+      const actual = display(item.user_value) + (item.user_value == null ? "" : unit);
+      add(row, "p", "Your answer: " + actual + " · Rule: " + operators[rule.operator] + expected);
+      add(row, "p", item.explanation);
+      sources(row, item.evidence_ids);
+    }
+    if (!list.children.length) add(list, "p", "No requirements match this filter.");
+  };
+  for (const [key, name] of Object.entries({"":"All", ...labels})) {
+    const button = add(filters, "button", name + " " + (key ? result[key] : result.total_requirements));
+    button.value = key;
+    button.onclick = () => select(key);
+  }
+  select("");
+}
+
+function checklist(parent, title, icon, items, empty, group) {
+  const box = panel(parent, title, icon);
+  if (!items.length) {
+    add(box, "p", empty);
+    return;
+  }
+  const counter = add(box, "small");
+  const update = () => {
+    const done = box.querySelectorAll("input:checked").length;
+    counter.textContent = done + " of " + items.length + " complete";
+  };
+  for (const [i, item] of items.entries()) {
+    const entry = add(box, "div", "", "entry");
+    const key = group + i;
+    if (item.priority) add(entry, "small", item.priority + " priority" +
+      (item.deadline ? " · " + item.deadline : ""), "priority");
+    const label = add(entry, "label", "", "tick");
+    const check = add(label, "input");
+    check.type = "checkbox";
+    check.checked = state.ticks.has(key);
+    check.onchange = () => {
+      if (check.checked) state.ticks.add(key);
+      else state.ticks.delete(key);
+      update();
+    };
+    add(label, "span", item.title || item.text);
+    if (item.description) add(entry, "p", item.description);
+    sources(entry, item.evidence_ids);
+  }
+  update();
+}
+
+export function renderDashboard(root, navigate) {
+  const {analysis, result, plan} = state;
+  const overview = add(root, "section", "", "card panel ink full overview");
+  const stats = add(overview, "div");
+  add(stats, "span", "Eligibility check", "kicker");
+  add(stats, "h2", statuses[result.overall_status]);
+  add(stats, "p", "Based on extracted rules and your answers. Confirm with the issuer.");
+  const totals = add(overview, "div", "", "totals");
+  for (const [key, name] of Object.entries(labels)) {
+    const cell = add(totals, "div");
+    add(cell, "strong", result[key]);
+    add(cell, "span", name);
+  }
+  const left = add(root, "div", "", "stack");
+  const right = add(root, "div", "", "stack");
+  const summary = panel(left, "Document summary", "file-text");
+  add(summary, "h3", analysis.title || state.file.filename);
+  add(summary, "p", analysis.summary);
+  if (analysis.warnings.length) {
+    const warnings = add(summary, "div", "", "notice");
+    add(warnings, "strong", "Review notes");
+    analysis.warnings.forEach(w => add(warnings, "p", w));
+  }
+  requirements(left, analysis, result);
+  checklist(left, "Your action plan", "list-checks", plan.actions,
+    "No actions identified. Check the original for omissions.", "action");
+  for (const [title, icon, items, cls] of [
+    ["Deadlines", "calendar-days", plan.deadlines, "blue"],
+    ["Conditions to check", "scan-search", analysis.hidden_conditions, ""]]) {
+    const box = panel(right, title, icon, cls);
+    if (!items.length) add(box, "p", "None detected. Check the original to confirm.");
+    for (const item of items) {
+      const entry = add(box, "div", "", "entry");
+      if ("date_value" in item) add(entry, "strong", item.date_value || "Confirm date manually");
+      add(entry, "p", item.text);
+      sources(entry, item.evidence_ids);
+    }
+  }
+  checklist(right, "Document checklist", "files", plan.required_documents,
+    "No supporting documents detected. Check the original.", "doc");
+  const manage = panel(right, "Review settings", "settings-2");
+  add(manage, "p", "Rechecking your answers resets the checklists. Reloading clears this review.");
+  const button = add(manage, "button", "Manage document", "button");
+  button.onclick = () => navigate("upload");
+}

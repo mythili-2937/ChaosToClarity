@@ -14,7 +14,8 @@ def client(tmp_path_factory):
 
 def test_openapi(client):
     spec = client.get("/openapi.json").json()
-    assert len(spec["paths"]) == 33
+    assert len(spec["paths"]) == 32
+    assert "/api/v1/admin/security" in spec["paths"]
     for suffix in ("audit","trust","devices/{ref}"):
         assert "/api/v1/account/security/"+suffix in spec["paths"]
     assert {"/api/v1/" + path for path in ("config", "health", "documents/upload",

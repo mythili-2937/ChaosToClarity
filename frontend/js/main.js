@@ -20,4 +20,7 @@ if (activeId() && !document.querySelector("#extract") &&
   location.replace("/upload.html#resume");
 }
 
+window.addEventListener("storage", e=>{
+  if(e.key==="ctc.logout" && e.newValue) location.replace("/account.html");
+});
 window.addEventListener("pageshow", e=>{if(e.persisted) location.reload();});

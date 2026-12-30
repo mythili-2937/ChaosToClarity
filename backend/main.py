@@ -1,7 +1,6 @@
 from fastapi import Depends, Request
 from fastapi.concurrency import run_in_threadpool
-from .routes import guest
-from .routes.guest import GuestCookie
+from .routes import account, admin, security
 from .services.accounts import Database
 from .services import alerts
 from .services.gateway import Gateway
@@ -45,7 +44,7 @@ class LimitUpload:
         if scope["path"].rstrip("/") == "/api/v1/documents/upload":
             request = Request(scope)
             try:
-                await run_in_threadpool(guest.require_guest, request)
+                await run_in_threadpool(account.require_user, request)
             except HTTPException as exc:
                 response = await handle_error(request, exc)
                 return await response(scope, receive, send)
@@ -73,7 +72,7 @@ async def lifespan(application: FastAPI):
     logger.info("Starting %s (%s)", application.title, settings.APP_ENV)
     tasks = [asyncio.create_task(sweep(application.state.documents))]
     if isinstance(application.state.documents, Database):
-        pass
+        tasks.append(asyncio.create_task(alerts.worker(application.state.documents)))
     try:
         yield
     finally:
@@ -132,6 +131,8 @@ async def handle_error(request, exc):
             message = "Analysis is still running. Please retry shortly."
     if status == 503 and request.url.path.endswith("/documents/upload"):
         message = "Document storage is full. Delete a previous upload or retry later."
+    if status==503 and getattr(exc,"detail","")=="mail_pending":
+        code,message="MAIL_PENDING","Email service is awaiting configuration. Please try again later."
     body = ErrorResponse(error=ErrorDetail(code=code, message=message))
     headers = exc.headers if isinstance(exc, HTTPException) else None
     return JSONResponse(body.model_dump(), status_code=status, headers=headers)
@@ -145,7 +146,6 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     application.state.settings = settings
     application.state.documents = DocumentStore(settings.DOCUMENT_TTL_MINUTES) if settings.APP_ENV == "test" else Database(settings)
     application.add_middleware(LimitUpload, limit=settings.MAX_UPLOAD_SIZE_MB * 1024**2)
-    application.add_middleware(GuestCookie)
     application.add_middleware(Admission, settings=settings)
     if production:
         application.add_middleware(Gateway, settings=settings)
@@ -153,10 +153,12 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     for error in (Exception, RequestValidationError, HTTPException):
         application.add_exception_handler(error, handle_error)
     if settings.APP_ENV != "test":
-        application.include_router(guest.router, prefix=config.API_PREFIX)
+        application.include_router(security.router, prefix=config.API_PREFIX, tags=["security"])
+        application.include_router(admin.router, prefix=config.API_PREFIX, tags=["admin"])
+        application.include_router(account.router, prefix=config.API_PREFIX, tags=["accounts"])
     for module in (health, document, analysis, eligibility):
         application.include_router(module.router, prefix=config.API_PREFIX,
-                                   dependencies=[] if module is health else [Depends(guest.require_guest)],
+                                   dependencies=[] if module is health else [Depends(account.require_user)],
                                    tags=[module.__name__.split(".")[-1]])
     application.mount("/", StaticFiles(directory=config.FRONTEND, html=True), name="frontend")
     return application

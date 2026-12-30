@@ -20,9 +20,10 @@ class Settings(BaseModel):
     APP_NAME: str = "ChaosToClarity"
     APP_ENV: Literal["development", "test", "production"] = "development"
     PUBLIC_ORIGIN: str = ""
-    ADMIN_KEY: SecretStr = Field(default="", exclude=True, repr=False)
     AUDIT_KEY: SecretStr = Field(default="", exclude=True, repr=False)
     MFA_KEY: SecretStr = Field(default="", exclude=True, repr=False)
+    ALLOW_PENDING_INTEGRATIONS: bool = False
+    RESEND_API_KEY: SecretStr = Field(default="", exclude=True, repr=False)
     SMTP_HOST: str = ""
     SMTP_USER: str = ""
     SMTP_PASSWORD: SecretStr = Field(default="", exclude=True, repr=False)
@@ -41,14 +42,25 @@ class Settings(BaseModel):
 
     @model_validator(mode="after")
     def production_config(self):
+        if self.APP_ENV == "production" or self.MFA_KEY.get_secret_value():
+            from cryptography.fernet import Fernet
+            try:
+                Fernet(self.MFA_KEY.get_secret_value().strip().encode())
+            except (ValueError,TypeError):
+                raise ValueError("Set a valid Fernet MFA_KEY") from None
+        if self.RESEND_API_KEY.get_secret_value().strip():
+            if not self.SMTP_FROM.strip():
+                raise ValueError("Configure a verified sender in SMTP_FROM")
+        elif (self.APP_ENV == "production" and not self.ALLOW_PENDING_INTEGRATIONS) or self.SMTP_HOST:
+            if not all([self.SMTP_HOST.strip(), self.SMTP_USER.strip(), self.SMTP_FROM.strip(),
+                        self.SMTP_PASSWORD.get_secret_value()]):
+                raise ValueError("Configure SMTP_HOST, SMTP_USER, SMTP_FROM and SMTP_PASSWORD")
         if self.APP_ENV == "production":
-            if len(self.ADMIN_KEY.get_secret_value()) < 32 or len(self.AUDIT_KEY.get_secret_value()) < 32 or self.ADMIN_KEY == self.AUDIT_KEY:
-                raise ValueError("Set distinct ADMIN_KEY and AUDIT_KEY (32+ characters)")
             if not re.fullmatch(r"https://[a-z0-9][a-z0-9.-]*(?::[0-9]{1,5})?", self.PUBLIC_ORIGIN):
                 raise ValueError("Set PUBLIC_ORIGIN to the lowercase HTTPS origin without trailing slash")
             if not self.DATABASE_URL.get_secret_value().startswith(("postgresql://", "postgres://", "sqlite:///")):
                 raise ValueError("Set DATABASE_URL for persistent storage")
-            if not self.GEMINI_API_KEY.get_secret_value().strip() or not self.GEMINI_MODEL.strip():
+            if not self.ALLOW_PENDING_INTEGRATIONS and (not self.GEMINI_API_KEY.get_secret_value().strip() or not self.GEMINI_MODEL.strip()):
                 raise ValueError("Production requires Gemini credentials and model")
         return self
 
@@ -87,6 +99,13 @@ def load_settings(env_file: Path = ROOT / ".env") -> Settings:
     values = {**dotenv_values(env_file), **os.environ}
     if values.get("APP_ENV") == "test":
         raise ValueError("test mode is reserved for isolated test fixtures")
+    if values.get("APP_ENV")=="production":
+        if not values.get("PUBLIC_ORIGIN"):
+            values["PUBLIC_ORIGIN"]=values.get("RENDER_EXTERNAL_URL","").rstrip("/")
+        if not values.get("MFA_KEY") and len(values.get("MFA_SEED") or "")>=32:
+            import base64, hmac
+            raw=hmac.digest(values["MFA_SEED"].encode(),b"ChaosToClarity/MFA/v1","sha256")
+            values["MFA_KEY"]=base64.urlsafe_b64encode(raw).decode()
     return Settings.model_validate({k: values[k] for k in Settings.model_fields if k in values})
 
 ANALYSIS_CHARACTER_LIMIT = 200_000

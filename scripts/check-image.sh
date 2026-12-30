@@ -26,5 +26,7 @@ for route in ('upload','demo/scholarship'):
     r=c.post('/api/v1/documents/'+route,**kw)
     print(route,r.status_code)
     assert r.status_code==200
+import subprocess
+subprocess.run(["python","-m","backend.verify_audit"],check=True,stdout=subprocess.DEVNULL)
 print('PASS',os.getuid())
 PY

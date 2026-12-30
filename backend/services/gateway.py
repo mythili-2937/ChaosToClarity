@@ -39,14 +39,6 @@ class Gateway:
         if path == "/api/v1/health" and scope["method"] == "GET":
             return await self.app(scope, receive, secure)
         if scope["scheme"] != "https" or "https://" + headers.get("host", "").lower() != self.origin:
-            print(
-                "Gateway validation failed:",
-                "scheme=", scope["scheme"],
-                "host=", headers.get("host", ""),
-                "expected_origin=", self.origin,
-                "forwarded_proto=", headers.get("x-forwarded-proto", ""),
-                flush=True
-            )
             return await deny(403, "HTTPS_OR_HOST")
         if scope["method"] not in ("GET", "HEAD") and headers.get("origin") != self.origin:
             return await deny(403, "ORIGIN")

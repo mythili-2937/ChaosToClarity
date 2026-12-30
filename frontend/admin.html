@@ -17,7 +17,61 @@
 <a class="skip" href="#content">Skip to content</a>
 <header>
 <a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
-<nav aria-label="Main"><a href="/">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a></nav>
+<nav aria-label="Main"><a href="/">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a><a href="/account.html">Account</a></nav>
 <a class="button" aria-label="Upload document" href="/upload.html">Upload document <i data-lucide="arrow-up-right"></i></a>
 </header>
-<main id="content"><h1>Security dashboard</h1><form id="admin-login"><label>Administrator access key <input id="admin-key" type="password" required autocomplete="off"></label><button class="button">Connect</button></form><div id="panel" hidden><section class="card"><h2>Live security monitoring</h2><p id="security-status"></p><p id="security-totals"></p><input id="security-search" placeholder="Filter event type"><button id="verify-chain">Verify audit integrity</button><button id="export-chain">Export events</button><p id="chain-status"></p><div id="security-feed" class="daily"></div></section></div></main><footer><span class="status"></span></footer><script type="module" src="/js/admin-security.js"></script></div></body></html>
+<main id="content">
+<div class="row"><h1>Admin dashboard</h1><button id="refresh" class="pill">Refresh ↻</button></div>
+<div id="notice" role="status">Checking access…</div>
+<div id="panel" hidden>
+<section id="metrics" aria-label="Current totals"></section>
+<section class="card" id="watch">
+<div class="row"><div><span class="eyebrow">Last 15 minutes</span><h2>Security monitor</h2></div>
+<div class="row"><button class="pill" id="pause">Pause updates</button><button id="verify" class="button">Verify audit log</button></div></div>
+<p id="connection" role="status">Connecting…</p>
+<div id="signals"></div>
+<div id="seal" role="alert">Checking audit integrity…</div>
+<details open><summary>Recent events · latest 25</summary><div id="stream"></div></details>
+</section>
+<div class="split">
+<section class="card activity">
+<div class="row"><h2>Usage trends</h2><select id="range" aria-label="Reporting period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
+<div id="series"></div>
+<div id="chart"></div><div class="row" id="dates"></div>
+<small>UTC · Includes today so far. Counts upload attempts and new AI requests, including failed attempts. Cached reviews are free.</small>
+<details><summary>View daily counts</summary><div class="daily"><table><thead><tr><th>Date</th><th>Uploads</th><th>AI</th><th>Demos</th><th>New users</th></tr></thead><tbody id="days"></tbody></table></div></details>
+</section>
+<section class="card budget">
+<span class="eyebrow">Site-wide AI budget</span>
+<strong id="remaining"></strong><progress id="meter" aria-label="AI requests used"></progress>
+<div id="spent"></div><small>Resets at midnight UTC</small>
+<h2>Default daily allowances</h2><div id="baseline"></div>
+<button class="button" id="defaults">Edit limits</button>
+</section>
+</div>
+<section class="card"><h2>Sign-in activity</h2>
+<div class="row" id="signins"></div><small>Last 24 hours for existing accounts · Enrollment and undelivered alerts are current totals.</small></section>
+<section class="card directory">
+<div class="row"><h2>Users</h2><form id="search"><input id="term" type="search" maxlength="32" pattern="[A-Za-z0-9_]*" placeholder="Find username" aria-label="Find username"><button class="pill">Search</button></form></div>
+<div id="members"></div>
+<div class="row"><button class="pill" id="prev">← Previous</button><span id="page"></span><button class="pill" id="next">Next →</button></div>
+</section>
+<section class="card"><h2>Recent admin activity</h2><div id="audit"></div></section>
+</div>
+</main>
+<dialog id="editor" aria-labelledby="title">
+<div class="row"><h2 id="title"></h2><button class="pill" id="cancel">Close ×</button></div>
+<p id="info"></p>
+<form id="limits">
+<label>Daily uploads<input name="uploads" min="0" max="100000" type="number" required></label>
+<label>Daily AI analyses<input name="analyses" min="0" max="100000" type="number" required></label>
+<label id="site">Site-wide daily AI requests<input name="site_limit" min="0" max="1000000" type="number" required></label>
+<small>Zero disables that activity. Changes take effect immediately.</small>
+<button class="button">Save limits</button>
+</form>
+<div id="actions"></div>
+<p id="error" role="alert"></p>
+</dialog>
+<footer><span class="status" role="status">Checking server…</span><a href="/account.html">My account</a></footer>
+<script type="module" src="/js/admin.js"></script>
+</div></body></html>

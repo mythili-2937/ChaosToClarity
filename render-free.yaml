@@ -1,0 +1,38 @@
+databases:
+  - name: clarity-security-db
+    region: singapore
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []
+services:
+  - type: web
+    name: clarity-security-monitor
+    branch: deploy/security-monitor
+    runtime: docker
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: clarity-security-db
+          property: connectionString
+      - key: AUDIT_KEY
+        generateValue: true
+      - key: MFA_SEED
+        generateValue: true
+      - key: ALLOW_PENDING_INTEGRATIONS
+        value: "true"
+      - key: APP_ENV
+        value: production
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: MAX_CONCURRENT_REQUESTS
+        value: "2"
+      - key: GEMINI_CONCURRENCY
+        value: "1"
+      - key: DOCUMENT_TTL_MINUTES
+        value: "20"

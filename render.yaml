@@ -15,7 +15,17 @@ services:
         sync: false
       - key: AUDIT_KEY
         sync: false
-      - key: ADMIN_KEY
+      - key: MFA_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
         sync: false
       - key: GEMINI_API_KEY
         sync: false

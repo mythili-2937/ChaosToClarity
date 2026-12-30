@@ -2,7 +2,7 @@
 from time import time
 from uuid import uuid4
 from fastapi import HTTPException
-from . import alerts, audit
+from . import alerts
 
 DDL = [
     """CREATE TABLE IF NOT EXISTS access_policy (
@@ -26,8 +26,10 @@ def track(q, kind, now):
 
 
 def event(q, actor, target, action):
-    audit.append(q, actor, action, target)
-    q("INSERT INTO admin_events VALUES (?,?,?,?,?)", uuid4().hex, int(time()*1000), actor, target, action)
+    from .integrity import seal
+    row=(uuid4().hex,int(time()*1000),actor,target,action)
+    q("INSERT INTO admin_events VALUES (?,?,?,?,?)",*row)
+    seal(q,"admin",row)
 
 
 def admin(q, uid):

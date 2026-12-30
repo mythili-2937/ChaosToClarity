@@ -10,7 +10,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import TypeAdapter
 
-from . import admin, security, alerts, audit
+from . import admin, security, alerts, integrity
 from .document_store import DocumentStore, Record
 from ..schemas.document import Source, UploadResponse
 from ..schemas.analysis import Analysis
@@ -18,7 +18,6 @@ from ..schemas.analysis import Analysis
 sources = TypeAdapter(list[Source])
 ddl = [
     "CREATE TABLE IF NOT EXISTS members (uid TEXT PRIMARY KEY, name TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, verifier TEXT NOT NULL)",
-    "CREATE TABLE IF NOT EXISTS guest_expiry (uid TEXT PRIMARY KEY REFERENCES members ON DELETE CASCADE, expires BIGINT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS verified_email (uid TEXT PRIMARY KEY REFERENCES members ON DELETE CASCADE, email TEXT UNIQUE NOT NULL)",
     """CREATE TABLE IF NOT EXISTS mail_links (
         digest TEXT PRIMARY KEY, email TEXT NOT NULL, purpose TEXT NOT NULL,
@@ -75,7 +74,7 @@ class Database:
 
             def execute(sql, *params):
                 return con.execute(sql.replace("?", "%s") if self.url else sql, params)
-            execute.audit_key = audit.key(self.settings)
+            execute.audit_key=getattr(self,"audit_key",None)
             yield execute
             con.commit()
         finally:
@@ -85,8 +84,10 @@ class Database:
         with self.transaction(True) as q:
             if self.url:
                 q("SELECT pg_advisory_xact_lock(7260451)")
-            for sql in ddl + admin.DDL + security.DDL + alerts.DDL + audit.DDL:
+            self.audit_key=q.audit_key=integrity.key(self.settings)
+            for sql in ddl + admin.DDL + security.DDL + alerts.DDL + integrity.DDL:
                 q(sql)
+            integrity.initialize(q)
         self.purge()
 
     def purge(self):
@@ -95,16 +96,15 @@ class Database:
             q("DELETE FROM login_guard WHERE updated<? AND locked_until<=?",now-86400,now)
             q("DELETE FROM alert_queue WHERE created<?",now-86400)
             q("DELETE FROM factors WHERE enabled=0 AND expires<=?",now)
-            q("DELETE FROM security_events WHERE stamp<?",(now-30*86400)*1000)
+            integrity.expire(q,"account","stamp<?",(now-30*86400)*1000)
             q("DELETE FROM daily_activity WHERE day<?", now-now%86400-89*86400)
-            q("DELETE FROM admin_events WHERE stamp<?", (now-90*86400)*1000)
+            integrity.expire(q,"admin","stamp<?", (now-90*86400)*1000)
             q("DELETE FROM mail_links WHERE expires<=?", now)
             q("DELETE FROM trusted_browsers WHERE expires<=?",now)
             q("DELETE FROM sessions WHERE expires<=? OR digest IN (SELECT sid FROM session_activity WHERE seen<=?)",
               now,now-self.settings.SESSION_IDLE_SECONDS)
             q("DELETE FROM documents WHERE expires<=?", now)
             q("DELETE FROM usage_counts WHERE until_ts<=?", now)
-            q("DELETE FROM members WHERE uid IN (SELECT uid FROM guest_expiry WHERE expires<=?)",now)
 
         if self.settings.APP_ENV == "development":
             for path in (self.settings.UPLOAD_DIR / "mail-preview").glob("*.txt"):
@@ -266,13 +266,16 @@ class Database:
             raise error
         return token
 
-    def identify(self, token):
+    def identify(self, token, passive=False):
         sid=digest(token or "")
         now=int(time())
         with self.transaction(True) as q:
             row = q("SELECT uid FROM sessions WHERE digest=? AND expires>? AND uid NOT IN (SELECT uid FROM access_policy WHERE suspended=1)",
                     sid, now).fetchone()
-            if row:
+            if row and passive:
+                if not q("SELECT 1 FROM session_activity WHERE sid=? AND seen>?",sid,now-self.settings.SESSION_IDLE_SECONDS).fetchone():
+                    raise HTTPException(401)
+            elif row:
                 if not q("""INSERT INTO session_activity (sid,seen)
                             SELECT digest,? FROM sessions WHERE digest=?
                             ON CONFLICT(sid) DO UPDATE SET seen=excluded.seen
@@ -320,6 +323,7 @@ class Database:
             security.validate(q,self,uid,code)
             alerts.clear(q,q("SELECT name FROM members WHERE uid=?",uid).fetchone()[0])
             q("DELETE FROM quota_policy WHERE subject=?", uid)
+            integrity.expire(q,"account","uid=?",uid)
             q("DELETE FROM members WHERE uid=?", uid)
             q("DELETE FROM usage_counts WHERE bucket LIKE ?", uid+":%")
 
@@ -335,7 +339,6 @@ class Database:
             q("INSERT INTO documents(id,uid,expires,info,original,parts,analysis) VALUES(?,?,?,?,?,?,?)",
               info.document_id, uid, end, info.model_dump_json(), data,
               sources.dump_json(parts).decode(), analysis)
-            audit.append(q,uid,"Document uploaded")
         return info, uid
 
     def get(self, key, uid):
@@ -359,7 +362,6 @@ class Database:
                 raise HTTPException(409)
             self.count(q, uid, "analyses", self.limits["analyses"])
             self.count(q, "site", "analyses", self.settings.SITE_DAILY_ANALYSES)
-            audit.append(q,uid,"Analysis requested")
         return lease
 
     def finish(self, key, uid, lease, result):

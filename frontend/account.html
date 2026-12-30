@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Account | ChaosToClarity</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script defer src="/assets/icons/lucide.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+</head><body class="accounts"><div class="wrap">
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a><a aria-current="page" href="/account.html">Account</a></nav>
+<a class="button" aria-label="Upload document" href="/upload.html">Upload document <i data-lucide="arrow-up-right"></i></a>
+</header>
+<main id="content">
+<section class="card account-panel" id="entry" hidden>
+<div><span class="eyebrow">Private workspace</span>
+<h1 id="heading">Sign in</h1>
+<p id="intro">Keep your documents together and reopen an analysis from any device until it expires.</p></div>
+<form id="credentials">
+<label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<label>Username<input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}"><small>3–32 letters, digits or underscores.</small></label>
+<label>Password<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"><small>12–128 characters</small></label>
+<label>Confirm password<input name="confirm" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+<label hidden>Authenticator or recovery code<input name="code" disabled autocomplete="one-time-code" maxlength="40" required><small>Use the current six-digit code or a single-use recovery code.</small></label>
+<button class="button" id="submit">Sign in</button>
+<button type="button" class="pill" id="switch">Create an account</button>
+<button type="button" class="pill" id="forgot">Forgot password?</button>
+</form></section>
+<section id="member" hidden>
+<div class="card account-panel"><div><span class="eyebrow">My workspace</span><h1 id="user"></h1>
+<p id="email-status"></p>
+<button id="add-email" class="pill" hidden>Verify a recovery email</button>
+<a id="admin-link" class="button" href="/admin.html" hidden>Admin dashboard ↗</a>
+<a class="button" id="security-link" href="/security.html">Account security ↗</a>
+<button id="logout" class="pill">Sign out</button></div>
+<div><h2>Daily usage</h2><div id="usage"></div><small>Resets at midnight UTC. Upload attempts and new AI requests count. Reopening a result is free.</small></div></div>
+<section class="card account-list"><h2>My documents</h2>
+<p>Original files and analyses expire automatically. Profile answers stay in the current tab.</p><div id="files"></div></section>
+<details class="card account-list"><summary>Delete my account</summary>
+<p>This permanently removes your account and documents and signs you out everywhere.</p>
+<form id="close-account"><label>Confirm password<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label><label id="delete-code" hidden>Authenticator or recovery code<input name="code" disabled required autocomplete="one-time-code" maxlength="40"></label><button class="pill">Delete account and files</button></form></details>
+</section>
+<p id="notice" role="alert"></p>
+</main>
+<footer><span class="status" role="status">Checking server…</span></footer>
+<script type="module" src="/js/account.js"></script></div></body></html>

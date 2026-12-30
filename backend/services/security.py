@@ -8,7 +8,7 @@ from io import BytesIO
 from time import time
 from uuid import uuid4
 
-from . import alerts, audit
+from . import alerts
 import pyotp
 import qrcode
 from cryptography.fernet import Fernet, InvalidToken
@@ -71,9 +71,10 @@ def describe(address, agent):
 
 
 def log(q, uid, kind, context=("", "")):
-    audit.append(q, uid, kind, context=context)
-    q("INSERT INTO security_events VALUES (?,?,?,?,?,?)", uuid4().hex, uid,
-      int(time()*1000), kind, *context)
+    from .integrity import seal
+    row=(uuid4().hex,uid,int(time()*1000),kind,*context)
+    q("INSERT INTO security_events VALUES (?,?,?,?,?,?)",*row)
+    seal(q,"account",row)
 
 
     if kind in alerts.NOTICE or kind.startswith("Unusual sign-in"):

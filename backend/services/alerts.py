@@ -68,11 +68,6 @@ def failure(q, name, uid, context, previous, settings, reason):
         log(q,uid,reason,context)
         if delay:
             log(q,uid,"Temporary sign-in lock",context)
-    else:
-        from . import audit
-        audit.append(q, "unknown", reason, context=context)
-        if delay:
-            audit.append(q, "unknown", "Temporary sign-in lock", context=context)
     return delay
 
 

@@ -115,3 +115,11 @@ Chromium passed the existing workflows plus QR image loading, enrollment via a s
 - SQLite full suite passed 135 tests. PostgreSQL passed 13 selected device, security and alert tests. Both reported one Starlette TestClient deprecation warning.
 - Chromium passed the application flows including browser approval and audit search. Upload checks now wait for the file input to become enabled.
 - Extracted ZIP smoke test passed on Linux using the VS Code launch arguments. It covered registration, 2FA, browser trust and removal, audit lookup, lockout and a local alert preview. Windows debugging and real SMTP delivery remain unverified.
+
+## Security monitoring release
+
+- SQLite passed all 144 tests. The PostgreSQL run passed 21 selected tests across admin, alerts, devices and integrity modules. Destructive audit alteration fixtures always use separate temporary SQLite databases. Both runs emitted one Starlette TestClient deprecation warning.
+- Chromium passed the frontend workflows, including admin integrity verification and pause/resume.
+- Docker production image built successfully. The isolated read-only container ran as UID 10001 and passed health, registration, upload, demo and audit CLI checks using disposable SQLite and dummy service credentials.
+- Extracted archive launched on Linux with VS Code Uvicorn arguments. Registration, 2FA, browser trust and removal, lockout, local alert preview and CLI checkpoint comparison passed.
+- No Windows debugger, public Render rollout, live mail delivery or live Gemini call was tested in this release.

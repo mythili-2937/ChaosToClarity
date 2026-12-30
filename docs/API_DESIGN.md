@@ -297,3 +297,7 @@ All requests require an active session. GET the base path for trusted browser re
 - POST /trust takes password and optional code (required with 2FA), sets an HttpOnly browser cookie and returns an empty codes array. At ten active approvals, forget a browser first.
 - POST /devices/{ref} removes an owned approval and its linked remote sessions. Returns revoked true or HTTP 404 for unknown or unowned references.
 - GET /audit?page=1&search=browser returns events and a more flag. Each event has stamp in Unix milliseconds, kind, device and network. Search only event names. Use pages of 50, newest first. Avoid personal data in search terms.
+
+## GET /api/v1/admin/security
+
+Requires a current administrator session and production 2FA. Returns no-store JSON with stamp in Unix milliseconds, denied (password or factor failures), unusual, locks, current exhausted mail failures and up to 25 recent events (stamp, source, kind). Counts cover 15 minutes except mail failures. Set verify=true to return integrity with valid, checked, retained and stamp. Otherwise integrity is null. On mismatch checked and retained describe only the verified prefix. Monitoring requests do not extend the idle timeout.

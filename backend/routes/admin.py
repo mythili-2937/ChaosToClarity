@@ -61,21 +61,25 @@ def inherit(request: Request):
     return admin.change(request.app.state.documents,request.state.owner,"site","inherit")
 
 
-@router.get('/security')
-def security_monitor(request: Request, after: int=Query(0,ge=0), search: str=Query('',max_length=80)):
-    from ..services import audit
+@router.get("/security")
+def monitor(request: Request, verify: bool=False):
+    """Live counts and minimized event feed. Optional full chain verification."""
     from time import time
-    with request.app.state.documents.transaction() as q:
-        admin.authorize(q, request.state.owner)
-        rows=q('SELECT * FROM audit_chain WHERE seq>? AND LOWER(kind) LIKE ? ORDER BY seq DESC LIMIT 100',after,'%'+search.lower()+'%').fetchall()
-        events=[dict(zip(('seq','stamp','actor','kind','target','device','network','prev','mac'),r), severity=audit.severity(r[3])) for r in rows]
-        return dict(events=events, trusted=q('SELECT count(*) FROM trusted_browsers WHERE expires>?',int(time())).fetchone()[0], sessions=q('SELECT count(*) FROM sessions WHERE expires>?',int(time())).fetchone()[0], total=q('SELECT seq FROM audit_head WHERE id=1').fetchone()[0])
-
-
-@router.get('/security/integrity')
-def integrity(request: Request):
-    from ..services import audit
-    with request.app.state.documents.transaction(True) as q:
+    from ..services import integrity
+    db=request.app.state.documents
+    now=int(time())
+    with db.transaction() as q:
+        q("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ" if db.url else "BEGIN")
         admin.authorize(q,request.state.owner)
-        q('UPDATE audit_head SET seq=seq WHERE id=1')
-        return audit.verify(q)
+        since=(now-900)*1000
+        counts=dict(q("SELECT kind,count(*) FROM security_events WHERE stamp>=? GROUP BY kind",since).fetchall())
+        rows=q("""SELECT stamp,kind,'Account' FROM security_events WHERE stamp>=?
+                  UNION ALL SELECT stamp,action,'Admin' FROM admin_events WHERE stamp>=?
+                  ORDER BY 1 DESC LIMIT 25""",since,since).fetchall()
+        denied=counts.get("Sign-in denied",0)+counts.get("Failed second factor",0)
+        unusual=sum(v for k,v in counts.items() if k.startswith("Unusual sign-in"))
+        locks=counts.get("Temporary sign-in lock",0)
+        failures=q("SELECT count(*) FROM alert_queue WHERE attempts>=5 AND due<=?",now).fetchone()[0]
+        return dict(stamp=now*1000,denied=denied,locks=locks,unusual=unusual,failures=failures,
+                    events=[dict(stamp=t,kind=k,source=s) for t,k,s in rows],
+                    integrity=integrity.verify(q) if verify else None)

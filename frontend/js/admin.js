@@ -177,3 +177,59 @@ el("defaults").onclick=()=>edit(null);
 el("refresh").onclick=()=>refresh("Updated just now.");
 el("range").onchange=()=>refresh();
 await refresh();
+
+// Polling respects tab visibility and never renews the session's idle timer.
+let paused=false, polling=false, lastCheck=0;
+async function monitor(force=false){
+  if(polling||el("panel").hidden||(!force&&(paused||document.hidden)))return;
+  polling=true;
+  el("verify").disabled=true;
+  const check=force||Date.now()-lastCheck>=60000;
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),20000);
+  try{
+    const data=await request("/admin/security?verify="+check,{signal:abort.signal});
+    const clock=t=>new Date(t).toLocaleTimeString();
+    el("connection").textContent=(paused?"Paused":"Updates every 5 seconds")+" · Last update "+clock(data.stamp);
+    el("signals").replaceChildren();
+    for(const [value,label] of [[data.denied,"Failed sign-ins / codes"],[data.unusual,"Unusual sign-ins"],[data.locks,"Temporary locks"],[data.failures,"Undelivered alerts · current"]]){
+      const card=node("div","",value?"attention":"");
+      card.append(node("strong",String(value)),label);
+      el("signals").append(card);
+    }
+    if(data.integrity){
+      const info=data.integrity;
+      lastCheck=Date.now();
+      el("seal").className=info.valid?"good":"attention";
+      el("seal").textContent=(info.valid?"Audit verified · "+info.checked+" links · "+info.retained+" retained events":
+        "Integrity check failed. Treat activity as unverified. Preserve a database snapshot and investigate.")+" · "+clock(info.stamp);
+    }
+    const feed=el("stream"),scroll=feed.scrollTop;
+    feed.textContent=data.events.length?"":"No recent events.";
+    for(const event of data.events){
+      const item=node("div","","row");
+      item.append(node("span",event.kind),node("small",event.source+" · "+clock(event.stamp)));
+      feed.append(item);
+    }
+    feed.scrollTop=scroll;
+  }catch(e){
+    el("connection").textContent="Disconnected · Data may be stale. Retrying when live.";
+    el("seal").className="attention";
+    el("seal").textContent="Audit status unavailable";
+    lastCheck=0;
+    if(e.status===401||e.status===403)fail(e);
+  }finally{
+    clearTimeout(timer);
+    polling=false;
+    el("verify").disabled=false;
+  }
+}
+el("pause").onclick=()=>{
+  paused=!paused;
+  el("pause").textContent=paused?"Resume updates":"Pause updates";
+  if(paused)el("connection").textContent="Updates paused.";
+  else monitor(true);
+};
+el("verify").onclick=()=>monitor(true);
+document.addEventListener("visibilitychange",()=>monitor());
+setInterval(()=>monitor(),5000);
+monitor();

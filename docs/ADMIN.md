@@ -35,3 +35,5 @@ Use two test accounts and grant only one admin rights. Confirm the regular user 
 ## Responding to a login lock
 
 Review the 24-hour security totals and failed deliveries. Verify the member’s identity through a trusted channel before using Manage → Clear login lock. This audited action is limited to non-admin targets. It leaves suspension, passwords, second factors and independent traffic limits intact. A verified member receives a security notice.
+
+See [audit verification and live monitoring](AUDIT.md) for dashboard controls and incident response.

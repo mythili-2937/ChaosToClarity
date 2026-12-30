@@ -35,7 +35,7 @@ def require_user(request: Request):
         request.state.owner = request.cookies.get("ctc_session")
         return
     db = request.app.state.documents
-    uid = db.identify(request.cookies.get(COOKIE))
+    uid = db.identify(request.cookies.get(COOKIE),passive=request.url.path.endswith("/admin/security"))
     request.state.owner = uid
     db.charge(uid, "requests", request.app.state.settings.USER_REQUESTS_PER_MINUTE, 60)
 

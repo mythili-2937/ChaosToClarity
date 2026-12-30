@@ -22,7 +22,7 @@ def user():
 
 
 def settings(tmp_path):
-    return Settings(UPLOAD_DIR=tmp_path, DATABASE_URL=os.getenv("TEST_DATABASE_URL",""),
+    return Settings(UPLOAD_DIR=tmp_path, AUDIT_KEY="isolated-test-only-"*3 if os.getenv("TEST_DATABASE_URL") else "", DATABASE_URL=os.getenv("TEST_DATABASE_URL",""),
                     DAILY_UPLOADS=1, DAILY_ANALYSES=1)
 
 

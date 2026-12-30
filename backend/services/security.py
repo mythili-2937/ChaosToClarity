@@ -153,7 +153,7 @@ def status(db, uid, sid, marker=""):
                alerts.subject(member[0]),now).fetchone() if member else None
         subscribed=bool(q("SELECT 1 FROM verified_email WHERE uid=?",uid).fetchone())
         return dict(locked_until=lock[0] if lock else None,alerts_enabled=subscribed,
-                    local_preview=not bool(db.settings.SMTP_HOST),enabled=enabled(q,uid),
+                    local_preview=not bool(db.settings.SMTP_HOST or db.settings.RESEND_API_KEY.get_secret_value().strip()),enabled=enabled(q,uid),
                     remaining=q("SELECT count(*) FROM backup_codes WHERE uid=?",uid).fetchone()[0],
                     trusted=[dict(id=r,device=d,created=c,seen=t,expires=e,current=m==marker)
                              for r,d,c,t,e,m in browsers],

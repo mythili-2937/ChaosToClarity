@@ -28,6 +28,15 @@ def deliver(settings, recipient, purpose, token, username=None):
 
 
 def send(settings, msg, purpose):
+    key=settings.RESEND_API_KEY.get_secret_value().strip()
+    if key:
+        import httpx
+        response=httpx.post("https://api.resend.com/emails",
+            headers={"Authorization":"Bearer "+key},
+            json={"from":str(msg["From"]),"to":[str(msg["To"])],
+                  "subject":str(msg["Subject"]),"text":msg.get_content()},timeout=12)
+        response.raise_for_status()
+        return
     if not settings.SMTP_HOST:
         if settings.APP_ENV != "development":
             raise RuntimeError("SMTP required")

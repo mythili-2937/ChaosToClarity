@@ -62,13 +62,15 @@ class Change(Password, Proof):
 def send_link(body: Mailbox, request: Request, tasks: BackgroundTasks):
     protect(request)
     db = request.app.state.documents
+    if db.settings.APP_ENV=="production" and not (db.settings.SMTP_HOST or db.settings.RESEND_API_KEY.get_secret_value().strip()):
+        raise HTTPException(503,"mail_pending")
     purpose = {"request-verification":"verify", "forgot-password":"reset",
                "request-link":"link"}[request.url.path.split("/")[-1]]
     email = str(body.email).lower()
     db.charge(digest(request.client.host), "mail", 12, 900)
     db.charge(digest(email), "recipient", 3, 900)
     tasks.add_task(dispatch, db, email, purpose, getattr(request.state, "owner", None))
-    return {"accepted": True, "local_preview": not bool(db.settings.SMTP_HOST)}
+    return {"accepted": True, "local_preview": not bool(db.settings.SMTP_HOST or db.settings.RESEND_API_KEY.get_secret_value().strip())}
 
 
 @router.post("/verify-email", dependencies=[Depends(require_user)])

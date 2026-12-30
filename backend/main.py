@@ -131,6 +131,8 @@ async def handle_error(request, exc):
             message = "Analysis is still running. Please retry shortly."
     if status == 503 and request.url.path.endswith("/documents/upload"):
         message = "Document storage is full. Delete a previous upload or retry later."
+    if status==503 and getattr(exc,"detail","")=="mail_pending":
+        code,message="MAIL_PENDING","Email service is awaiting configuration. Please try again later."
     body = ErrorResponse(error=ErrorDetail(code=code, message=message))
     headers = exc.headers if isinstance(exc, HTTPException) else None
     return JSONResponse(body.model_dump(), status_code=status, headers=headers)

@@ -49,3 +49,9 @@ Verify delivery, bounce monitoring and reset flows before launch. Follow the [ad
 3. Connect the project repository in Render, select the supplied Blueprint, set the private PostgreSQL connection, origin, SMTP, MFA, audit and Gemini secrets, and review the cost of two instances. Start deployment manually. Check /api/v1/health over HTTPS and confirm the public API docs are disabled.
 4. Verify a real mailbox in staging, grant the first administrator from a private service shell using python -m backend.manage_admin grant USERNAME and enroll 2FA. Confirm a regular user is denied and review /admin.html from the admin account. Verify the chain and save an external checkpoint using [the recovery guide](AUDIT.md). Validate mail delivery and consented live Gemini analysis before public traffic.
 5. Roll back with a matching database snapshot, application release and keys. Reconcile events after the snapshot before reopening writes. Do not point old writers at the sealed database.
+
+## Free Render deployment
+
+Use render-free.yaml on deploy/security-monitor for a fresh free database and a single web instance in Singapore. Back up data before the database expires. Preserve Render-generated MFA_SEED and AUDIT_KEY. The Render URL supplies PUBLIC_ORIGIN automatically. Never use fresh keys for an existing database.
+
+Set GEMINI_API_KEY, RESEND_API_KEY (sending only) and SMTP_FROM (verified sender address) privately in the web service environment. Resend uses HTTPS and receives recipients and email contents including verification links. After configuration set ALLOW_PENDING_INTEGRATIONS=false and redeploy. Until configured, missing email credentials disable email requests, and missing Gemini credentials disable live analysis. The free deployment is for evaluation, with cold starts and limited resources.

@@ -18,6 +18,14 @@
 <nav aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a></nav>
 <a class="button" aria-label="Upload document" href="/upload.html">Upload document <i data-lucide="arrow-up-right"></i></a>
 </header>
+<dialog class="viewer samples" aria-labelledby="demo-title">
+<div class="viewer-head"><h2 id="demo-title">Try a fictional notice</h2><form method="dialog"><button class="pill">Close ×</button></form></div>
+<div class="choices">
+<p>Pre-analysed samples · No Gemini key or upload needed. Use fictional answers to explore the results.</p>
+<a href="/upload.html#demo-scholarship"><span class="icon"><i data-lucide="graduation-cap"></i></span><span><strong>Scholarship notification</strong><small>Explore grade and income requirements</small></span>↗</a>
+<a href="/upload.html#demo-welfare"><span class="icon"><i data-lucide="landmark"></i></span><span><strong>Government welfare scheme</strong><small>Compare residency and household income</small></span>↗</a>
+<a href="/upload.html#demo-internship"><span class="icon"><i data-lucide="briefcase"></i></span><span><strong>Internship eligibility</strong><small>Spot an expired deadline and optional criteria</small></span>↗</a>
+</div></dialog>
 <main id="content">
 <section class="card intro">
 <div class="copy">
@@ -26,7 +34,7 @@
 <p>Turn dense notices into plain language. Check your eligibility, spot exceptions and see what to do next.</p>
 <div class="row">
 <a href="/upload.html" class="button">Get started <i data-lucide="arrow-right"></i></a>
-<a class="link" href="#how">How it works <i data-lucide="arrow-down"></i></a>
+<button class="button secondary" id="demo-open">Try Demo <i data-lucide="play"></i></button>
 </div>
 </div>
 <img src="/assets/images/review.svg" width="550" height="450" alt="">
@@ -40,7 +48,7 @@
 <h2>Plan your next steps</h2><p>Answer a few questions to find eligibility gaps and build a checklist with deadlines.</p></article>
 </section>
 <section class="card faq" id="faq"><h2>Before you upload</h2><div>
-<details><summary>Which documents work best?</summary><p>Use a PDF or DOCX with selectable text, up to 10 MB by default. Scanned images and password-protected files are unsupported.</p></details>
+<details><summary>Which documents work best?</summary><p>Use a PDF or DOCX with selectable text, up to 10 MB by default. English PDF scans can be read when Tesseract is installed. Unlock password-protected files first.</p></details>
 <details><summary>Who can see my document?</summary><p>Extraction runs on your FastAPI server. Only if you agree does the server send extracted text to Google Gemini. Your profile answers stay on the server. Use documents you have permission to share.</p></details>
 <details><summary>How long is my file kept?</summary><p>Files expire after 60 minutes by default or when the server stops. Delete your document on the upload page to remove it earlier. This does not erase information already sent to Google.</p></details>
 <details><summary>Is the eligibility result official?</summary><p>No. The assistant can miss rules and misinterpret conditions. Check the original notice and confirm your eligibility with the issuer.</p></details>

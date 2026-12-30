@@ -3,6 +3,7 @@ import { state } from "./state.js";
 export function exportBlueprint() {
   const {file, plan, analysis, ticks} = state;
   const lines = ["ChaosToClarity | Action blueprint", file.filename, "",
+    ...(analysis.demo ? ["DEMO · Fictional sample"] : []),
     "Check dates, conditions and eligibility with the issuer."];
   for (const [heading, items, prefix] of [
     ["Actions", plan.actions, "action"], ["Supporting documents", plan.required_documents, "doc"],

@@ -5,7 +5,7 @@ from ..schemas.common import ErrorResponse
 
 def errors(*codes):
     return {code: {"model": ErrorResponse, "description": HTTPStatus(code).phrase}
-            for code in (*codes, 500)}
+            for code in (*codes, 401, 429, 500)}
 
 
 BINARY = {"schema": {"type": "string", "format": "binary"}}

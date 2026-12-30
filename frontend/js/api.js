@@ -1,6 +1,6 @@
 import { API_BASE } from "./config.js";
 
-export async function request(path, {method = "GET", data, signal, headers = {}} = {}) {
+export async function request(path, {method = "GET", data, signal, headers = {}, pdf = false} = {}) {
   const json = data !== undefined && !(data instanceof FormData);
   let response;
   try {
@@ -17,9 +17,10 @@ export async function request(path, {method = "GET", data, signal, headers = {}}
     ? await response.json() : await response.blob();
   if (!response.ok) {
     throw Object.assign(new Error(result?.error?.message || "Request failed"), {
-      code: result?.error?.code, status: response.status
+      code: result?.error?.code, status: response.status, retryAfter: Number(response.headers.get("Retry-After"))
     });
   }
+  if (pdf && result instanceof Blob && result.type === "application/pdf") return result;
   if (result instanceof Blob) throw new Error("Unexpected response. Restart the server and retry.");
   return result;
 }
@@ -30,7 +31,7 @@ export function uploadDocument(file, onProgress) {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", API_BASE + "/documents/upload");
     xhr.responseType = "json";
-    xhr.timeout = 120000;
+    xhr.timeout = 300000;
     xhr.upload.onprogress = e => {
       if (e.lengthComputable) onProgress(Math.floor(100 * e.loaded / e.total));
     };

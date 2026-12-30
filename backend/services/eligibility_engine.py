@@ -67,7 +67,7 @@ def evaluate(analysis, profile):
     overall = "needs_verification"
     if False in mandatory:
         overall = "eligibility_gap_detected"
-    elif mandatory and all(mandatory):
+    elif mandatory and all(mandatory) and not analysis.incomplete:
         overall = "meets_extracted_requirements"
     statuses = [r.status for r in results]
     return Evaluation(document_id=analysis.document_id, overall_status=overall,

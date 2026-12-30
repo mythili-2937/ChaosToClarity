@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Security | ChaosToClarity</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/security.css">
+<script defer src="/assets/icons/lucide.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+</head><body class="accounts"><div class="wrap">
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<a class="brand" href="/"><span class="icon"><i data-lucide="layers"></i></span>ChaosToClarity</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a><a aria-current="page" href="/account.html">Account</a></nav>
+<a class="button" aria-label="Upload document" href="/upload.html">Upload document <i data-lucide="arrow-up-right"></i></a>
+</header>
+<main id="content">
+<h1>Account security</h1>
+<p id="notice" role="status">Checking your session…</p>
+<div id="security" hidden>
+<section class="card account-panel">
+<div><span class="eyebrow">Two-factor authentication</span><h2 id="factor"></h2>
+<p id="description"></p><button id="setup" class="button">Set up authenticator</button>
+<button class="pill" id="regenerate">Replace recovery codes</button>
+<button class="pill" id="disable">Turn off 2FA</button></div>
+<div><span class="eyebrow">Sign-in details</span><h2>Password</h2><p>Use a unique password with at least 12 characters. Changing it ends your other sessions.</p>
+<button id="password" class="button">Change password</button>
+</div></section>
+<section class="card account-list">
+<h2>Security alerts</h2><p id="delivery"></p>
+<p id="guard"></p>
+<div id="unusual"></div>
+<small>A different browser, VPN or network can trigger an alert. If you don’t recognize a sign-in, change your password and review your sessions.</small>
+<button class="pill" id="reload">Refresh activity</button>
+</section>
+<section class="card account-list"><h2>Trusted browsers</h2>
+<p>Trust only private devices. Recognition lasts 30 days and keeps every sign-in check in place. Password or 2FA changes clear trust.</p>
+<div id="browsers"></div><button id="trust" class="pill">Trust this browser</button></section>
+<section class="card account-list"><h2>Active sessions</h2>
+<p id="policy"></p><p>End a session if you don’t recognize the device.</p>
+<div id="sessions"></div><button id="others" class="pill">Sign out other sessions</button></section>
+<section class="card account-list"><h2>Security audit log</h2>
+<p>Account activity from the last 30 days, shown in local time. Browser labels and masked networks are approximate.</p>
+<form id="filter"><label>Filter by event <input type="search" maxlength="80" id="term" placeholder="Password, browser, sign-in…"></label> <button class="pill">Search</button></form>
+<div id="events" aria-live="polite"></div>
+<button id="prev" class="pill">Newer</button> <span id="page"></span> <button id="next" class="pill">Older</button>
+<button class="pill" id="save-log">Save page as JSON</button></section>
+</div>
+<dialog id="editor" aria-labelledby="title">
+<div class="top"><h2 id="title"></h2><button class="pill" id="cancel">Close ×</button></div>
+<form id="change">
+<label>Current password<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+<label>New password<input name="new_password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+<label>Confirm new password<input name="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+<div id="pair" hidden>
+<p>Scan this QR code with your authenticator app within 10 minutes. Or enter the setup key manually.</p>
+<img id="qr" alt="Private authenticator setup QR code">
+<code id="seed"></code></div>
+<label><span id="code-label">Authenticator or recovery code</span><input name="code" autocomplete="one-time-code" maxlength="40" required></label>
+<small id="hint"></small>
+<button class="button" id="submit">Continue</button>
+</form>
+<div id="backup" hidden>
+<p>Store these single-use codes in a password manager or print them. You won’t see them again.</p>
+<div id="codes"></div>
+<button class="pill" id="save">Download codes</button>
+<button class="button" id="done">I’ve saved my codes</button>
+</div>
+<p id="error" role="alert"></p>
+</dialog>
+</main>
+<footer><span class="status" role="status">Checking server…</span><a href="/account.html">My account</a></footer>
+<script type="module" src="/js/security.js"></script></div></body></html>

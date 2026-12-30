@@ -7,7 +7,7 @@ from .evidence_validator import cite
 EXCEPTION = re.compile(
     r"\b(unless|except(?:ion|ions)?|only if|subject to|provided that|ineligible|"
     r"not eligible|excluding|exempt(?:ed)?|disqualif\w*|not applicable|"
-    r"will be rejected|shall be rejected|cannot be combined|must not)\b", re.I)
+    r"will be rejected|shall be rejected|cannot be combined|must not(?!\s+exceed\b))\b", re.I)
 DUE = re.compile(r"\b(deadline|last date|closing date|due date|no later than|on or before|"
                  r"applications? close[sd]?|(?:submit\w*|apply|due|received) by)\b", re.I)
 DOC = re.compile(r"\b(certificate[s]?|transcripts?|mark\s*sheets?|proof|passport|"

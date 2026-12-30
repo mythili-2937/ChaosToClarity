@@ -28,7 +28,7 @@ def test_sdk(tmp_path, monkeypatch):
     with pymupdf.open() as doc:
         doc.new_page().insert_text((50, 70), "Minimum score 7")
         data = doc.tobytes()
-    app = create_app(Settings(UPLOAD_DIR=tmp_path, GEMINI_API_KEY="dummy", GEMINI_MODEL="test"))
+    app = create_app(Settings(APP_ENV="test", UPLOAD_DIR=tmp_path, GEMINI_API_KEY="dummy", GEMINI_MODEL="test"))
     with TestClient(app) as c:
         key = post(c, "a.pdf", data).json()["document_id"]
         body = {"document_id": key}

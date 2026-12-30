@@ -6,6 +6,10 @@ from .analysis import Analysis
 
 class UploadResponse(DocumentResponse):
     filename: str
+    quality: str = "readable"
+    ocr_pages: list[int] = []
+    incomplete_pages: list[int] = []
+    demo: bool = False
     file_type: Literal["pdf", "docx"]
     page_count: int | None
     character_count: int
@@ -15,6 +19,8 @@ class UploadResponse(DocumentResponse):
 
 
 class Source(BaseModel):
+    method: str = "text"
+    incomplete: bool = False
     original_text: str
     text: str
     page_number: int | None

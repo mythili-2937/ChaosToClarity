@@ -28,6 +28,7 @@ export function sources(parent, ids) {
 }
 
 export function renderReview(root, page, navigate) {
+  if (state.file.demo) add(root, "strong", "DEMO · Pre-analysed fictional sample. Use fictional answers.", "full demo-flag");
   const top = add(root, "div", "", "full bar");
   const title = add(top, "div");
   add(title, "span", page === "profile" ? "02 / 03   ·   Profile" : "03 / 03   ·   Results", "kicker");
@@ -41,19 +42,19 @@ export function renderReview(root, page, navigate) {
   back.onclick = () => navigate(page === "profile" ? "upload" : "profile");
 }
 
-function makeField(form, q) {
+export function makeField(form, q, answers = state.profile, prefix = "answer-") {
   const field = add(form, "div", "", "field");
   const label = add(field, "label", q.label);
   const options = q.input_type === "boolean" ? [true, false] : q.options;
   const choice = ["select", "boolean"].includes(q.input_type);
   const input = add(field, choice ? "select" : "input");
-  label.htmlFor = input.id = "answer-" + q.id;
+  label.htmlFor = input.id = prefix + q.id;
   const hint = add(field, "small", [q.required ? "Required for assessment" : "Optional",
     q.validation.unit, q.validation.min != null ? "Min " + q.validation.min : "",
     q.validation.max != null ? "Max " + q.validation.max : ""].filter(Boolean).join(" · "));
   hint.id = input.id + "-hint";
   input.setAttribute("aria-describedby", hint.id);
-  const saved = state.profile[q.field];
+  const saved = answers[q.field];
   if (choice) {
     input.add(new Option("Not sure", ""));
     options.forEach((v, i) => {
@@ -71,10 +72,10 @@ function makeField(form, q) {
   const refs = state.analysis.requirements.filter(r => r.field === q.field).flatMap(r => r.evidence_ids);
   if (refs.length) sources(field, [...new Set(refs)]);
   const update = () => {
-    if (!input.value.trim()) delete state.profile[q.field];
-    else state.profile[q.field] = choice ? options[Number(input.value)] :
+    if (!input.value.trim()) delete answers[q.field];
+    else answers[q.field] = choice ? options[Number(input.value)] :
       input.type === "number" ? input.valueAsNumber : input.value.trim();
-    state.result = state.plan = null;
+    if (answers === state.profile) state.result = state.plan = null;
   };
   input.addEventListener("input", update);
 }
@@ -109,6 +110,8 @@ export function renderProfile(root, navigate, expired) {
   const file = panel(sidebar, "Your document", "file-text", "ink");
   add(file, "h3", state.file.filename);
   add(file, "p", data.summary);
+  add(file, "p", "Extraction: " + state.file.quality);
+  for (const warning of data.warnings) add(file, "p", warning);
   add(file, "strong", data.requirements.length + (data.requirements.length === 1 ? " requirement found" : " requirements found"), "counter");
   const privacy = panel(sidebar, "Private answers", "shield-check", "blue");
   add(privacy, "p", "Your answers go to the local server for comparison. They are never sent to Gemini. Reloading clears your answers and checklist progress.");

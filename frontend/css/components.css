@@ -79,3 +79,28 @@ header .button svg {color:var(--lime)}
 #consent {border-top:1px solid var(--line);padding-top:22px}
 #consent input {accent-color:var(--ink)}
 #review input {min-width:0}
+.intro .secondary {background:var(--dark);color:var(--white)}
+.intro .secondary svg {color:var(--lime)}
+dialog.samples {max-width:620px}
+.choices {padding:var(--space);display:grid;gap:14px}
+.choices a {display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;
+  background:var(--soft);padding:18px;border-radius:18px;transition:background var(--speed)}
+.choices a:hover {background:var(--blue)}
+.choices small {display:block;color:var(--muted)}
+.choices p {max-width:none}
+.accounts main {display:block; max-width:960px;margin:auto}
+.accounts .account-panel:not([hidden]) {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:var(--space);padding:var(--pad)}
+.accounts form,.accounts label {display:grid; gap:10px;min-width:0}
+.accounts label {font-weight:600;margin-top:10px}
+.accounts small {color:var(--muted)}
+.accounts .button {margin:10px 0;justify-content:center}
+.account-list {margin:20px 0;padding:var(--space)}
+.accounts h2 {margin-top:0}
+.accounts .file-row {display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:18px 0;margin-top:12px}
+.file-row div {flex:1 1 220px;min-width:0}
+.file-row small {display:block}
+.accounts progress {width:100%;accent-color:var(--dark)}
+.accounts #notice {color:var(--error);font-weight:600;margin:18px auto}
+.accounts summary {cursor:pointer}
+header {flex-wrap:wrap}
+.accounts form label[hidden],.accounts button[hidden] {display:none}

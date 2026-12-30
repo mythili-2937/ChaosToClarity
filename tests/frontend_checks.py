@@ -67,6 +67,7 @@ def run(page, url, kind):
     widths(page, "landing")
     page.get_by_text("Get started", exact=True).click()
     widths(page, "upload")
+    expect(page.locator("#source")).to_be_enabled(timeout=15000)
     page.set_input_files("#source", {"name": "bad.txt", "mimeType": "text/plain", "buffer": b"bad"})
     expect(page.locator("#feedback")).to_contain_text("PDF")
     page.set_input_files("#source", {"name": "sample." + kind, "mimeType": "application/octet-stream",
@@ -159,7 +160,8 @@ def recovery(page, url, app):
     expect(page.locator(".overview")).to_contain_text("Extracted requirements met")
     page.get_by_text("Edit answers").click()
     key = page.evaluate("sessionStorage.getItem('ctc.active')")
-    app.state.documents.records[key].expires = 0
+    with app.state.documents.transaction(True) as q:
+        q("UPDATE documents SET expires=0 WHERE id=?",key)
     page.get_by_text("View my analysis →").click()
     expect(page.locator("#feedback")).to_contain_text("session ended")
     expect(page.locator("#drop")).to_be_visible()
@@ -182,11 +184,131 @@ def local_only(page, url, app):
     print("local-only passed")
 
 
+def demo_checks(page, url):
+    for kind in ("scholarship", "welfare", "internship"):
+        page.goto(url)
+        page.get_by_role("button", name="Try Demo").click()
+        page.locator(f'a[href$="demo-{kind}"]').click()
+        page.wait_for_url("**/profile.html")
+        expect(page.locator(".demo-flag")).to_contain_text("Pre-analysed")
+        if kind == "scholarship":
+            page.fill("#answer-Q_001", "6")
+            page.fill("#answer-Q_002", "150000")
+        page.get_by_text("View my analysis →").click()
+        page.wait_for_url("**/dashboard.html")
+        expect(page.locator(".severity").first).to_be_visible()
+        if kind == "scholarship":
+            widths(page, "demo")
+            page.fill("#sim-Q_001", "9")
+            expect(page.locator(".sim-summary")).to_contain_text("Simulated · meets extracted requirements")
+            expect(page.locator(".overview")).to_contain_text("Eligibility gap detected")
+        with page.expect_download() as download:
+            page.get_by_text("Download Report", exact=True).click()
+        with pymupdf.open(stream=download.value.path().read_bytes(), filetype="pdf") as pdf:
+            text = " ".join(p.get_text() for p in pdf)
+            assert "DEMO" in text
+            if kind == "scholarship":
+                assert "Your answer: 6" in text and "Your answer: 9" not in text
+        if kind == "scholarship":
+            page.get_by_text("Reset simulation").click()
+            expect(page.locator("#sim-Q_001")).to_have_value("6")
+        page.get_by_text("Manage document").click()
+        page.click("#remove")
+        expect(page.locator("#drop")).to_be_visible()
+        print(kind, "offline demo passed")
+
+
+def admin_checks(page, url, db):
+    from backend.services.admin import set_role
+    page.goto(url+"admin.html")
+    expect(page.locator("#notice")).to_contain_text("administrator account")
+    expect(page.locator("#panel")).to_be_hidden()
+    token,_ = db.issue("sample@example.org","verify")
+    db.authenticate("sample_user","temporary-sample-only",True,"browser",token)
+    set_role(db,"browsercheck","browser@example.org",True)
+    page.goto(url+"account.html")
+    page.fill("#credentials input[name=username]", "browsercheck")
+    page.fill("#credentials input[name=password]", "replacement-test-only")
+    page.click("#submit")
+    page.click("#admin-link")
+    page.wait_for_selector("#members .member")
+    widths(page,"admin")
+    page.select_option("#range","30")
+    expect(page.locator("#days tr")).to_have_count(30)
+    page.fill("#term","sample_user")
+    page.click("#search button")
+    expect(page.locator("#members .member")).to_have_count(1)
+    page.get_by_role("button",name="Manage",exact=True).click()
+    widths(page,"admin-edit")
+    page.fill("#limits input[name=uploads]","4")
+    page.click("#limits button")
+    expect(page.locator("#members")).to_contain_text("0 / 4")
+    page.on("dialog",lambda dialog:dialog.accept())
+    page.click("#members button")
+    page.get_by_role("button",name="Suspend",exact=True).click()
+    expect(page.locator("#members")).to_contain_text("Suspended")
+    page.click("#members button")
+    page.get_by_role("button",name="Reactivate",exact=True).click()
+    expect(page.locator("#members")).to_contain_text("Active")
+    print("admin access, trends, quotas and status passed")
+
+
+def security_checks(page, url):
+    import pyotp
+    page.goto(url+"account.html")
+    page.click("#security-link")
+    page.click("#trust")
+    page.fill("#change input[name=password]", "replacement-test-only")
+    page.click("#submit")
+    expect(page.locator("#browsers")).to_contain_text("This browser")
+    page.fill("#term","Browser")
+    page.click("#filter button")
+    expect(page.locator("#events")).to_contain_text("Browser trusted")
+    page.click("#setup")
+    page.fill("#change input[name=password]", "replacement-test-only")
+    page.click("#submit")
+    page.wait_for_selector("#seed")
+    assert page.locator("#qr").evaluate("img=>img.complete && img.naturalWidth>0")
+    secret=page.locator("#seed").text_content()
+    page.fill("#change input[name=code]",pyotp.TOTP(secret).now())
+    page.click("#submit")
+    page.wait_for_selector("#codes code")
+    assert page.locator("#codes code").count()==10
+    recovery=page.locator("#codes code").first.text_content()
+    page.click("#done")
+    expect(page.locator("#factor")).to_have_text("Enabled")
+    page.goto(url+"account.html")
+    page.click("#logout")
+    page.fill("#credentials input[name=username]", "browsercheck")
+    page.fill("#credentials input[name=password]", "replacement-test-only")
+    page.click("#submit")
+    page.fill("#credentials input[name=code]",recovery)
+    page.click("#submit")
+    page.click("#security-link")
+    expect(page.locator("#events")).to_contain_text("Recovery code")
+    expect(page.locator("#description")).to_contain_text("9 recovery")
+    widths(page,"security")
+    expect(page.locator("#unusual")).to_contain_text("recovery code used")
+    page.click("#reload")
+    expect(page.locator("#delivery")).to_contain_text("Local mode")
+    page.goto(url+"account.html")
+    page.click("#logout")
+    page.fill("#credentials input[name=username]", "browsercheck")
+    page.fill("#credentials input[name=password]", "incorrect-test-password")
+    for _ in range(5):
+        with page.expect_response("**/api/v1/account/login"):
+            page.click("#submit")
+    expect(page.locator("#heading")).to_have_text("Sign-in paused")
+    page.click("#forgot")
+    expect(page.locator("#submit")).to_have_text("Send reset link")
+    print("authenticator enrollment, recovery, unusual login and lockout passed")
+
+
 def main():
     with tempfile.TemporaryDirectory() as folder, socket.socket() as sock, patch.object(
             httpx.Client, "send", simulate_http), sync_playwright() as playwright:
         sock.bind(("127.0.0.1", 0))
-        app = create_app(Settings(UPLOAD_DIR=Path(folder), MAX_UPLOAD_SIZE_MB=1, GEMINI_MODEL="test", GEMINI_API_KEY="dummy"))
+        app = create_app(Settings(APP_PORT=sock.getsockname()[1], USER_REQUESTS_PER_MINUTE=500, REQUESTS_PER_MINUTE=600, UPLOAD_DIR=Path(folder), MAX_UPLOAD_SIZE_MB=1, GEMINI_MODEL="test", GEMINI_API_KEY="dummy"))
         server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
         thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
         thread.start()
@@ -200,10 +322,52 @@ def main():
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.set_default_timeout(8000)
+            page.goto(f"http://127.0.0.1:{sock.getsockname()[1]}/account.html")
+            def follow(kind):
+                inbox=Path(folder)/"mail-preview"
+                for _ in range(150):
+                    paths=list(inbox.glob(f"*-{kind}-*.txt"))
+                    if paths and paths[0].stat().st_size:
+                        break
+                    time.sleep(.05)
+                link=next(line for line in paths[0].read_text().splitlines() if line.startswith("http"))
+                page.goto(link)
+                page.wait_for_selector("#credentials input[name=confirm]:visible")
+                assert "#" not in page.url
+
+            page.click("#switch")
+            page.fill("#credentials input[name=email]", "browser@example.org")
+            page.click("#submit")
+            expect(page.locator("#submit")).to_have_text("Resend link")
+            follow("verify")
+            page.fill("#credentials input[name=username]", "browsercheck")
+            page.fill("#credentials input[name=password]", "temporary-test-only")
+            page.fill("#credentials input[name=confirm]", "temporary-test-only")
+            page.click("#submit")
+            page.wait_for_selector("#logout")
+            widths(page, "account")
+            page.click("#logout")
+            page.click("#forgot")
+            page.fill("#credentials input[name=email]", "browser@example.org")
+            page.click("#submit")
+            expect(page.locator("#submit")).to_have_text("Resend link")
+            follow("reset")
+            page.fill("#credentials input[name=password]", "replacement-test-only")
+            page.fill("#credentials input[name=confirm]", "replacement-test-only")
+            page.click("#submit")
+            expect(page.locator("#intro")).to_contain_text("Password updated")
+            page.fill("#credentials input[name=username]", "browsercheck")
+            page.fill("#credentials input[name=password]", "replacement-test-only")
+            page.click("#submit")
+            page.wait_for_selector("#logout")
+            print("email verification and reset passed", flush=True)
             for kind in ("pdf", "docx"):
                 run(page, f"http://127.0.0.1:{sock.getsockname()[1]}/", kind)
             recovery(page, f"http://127.0.0.1:{sock.getsockname()[1]}/", app)
             local_only(page, f"http://127.0.0.1:{sock.getsockname()[1]}/", app)
+            demo_checks(page, f"http://127.0.0.1:{sock.getsockname()[1]}/")
+            admin_checks(page, f"http://127.0.0.1:{sock.getsockname()[1]}/", app.state.documents)
+            security_checks(page,f"http://127.0.0.1:{sock.getsockname()[1]}/")
             assert not errors, errors
             browser.close()
         finally:

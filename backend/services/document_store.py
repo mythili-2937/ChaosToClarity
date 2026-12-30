@@ -38,7 +38,11 @@ class DocumentStore:
         if len(self.records) >= 16:
             raise HTTPException(503)
         owner = cookie if any(r.owner == cookie for r in self.records.values()) else token_urlsafe(32)
+        ocr = [s.page_number for s in sources if s.method == "ocr"]
+        partial = [s.page_number for s in sources if s.incomplete and s.page_number]
         info = UploadResponse(
+            quality="partial" if partial else "review OCR" if ocr else "readable",
+            ocr_pages=ocr, incomplete_pages=partial,
             document_id="doc_" + uuid4().hex, filename=filename, file_type=kind,
             character_count=sum(len(s.text) for s in sources),
             page_count=len(sources) if kind == "pdf" else None,

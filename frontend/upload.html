@@ -22,7 +22,7 @@
 <section class="card uploader">
 <span class="kicker"><i data-lucide="file-up"></i> Document workspace</span>
 <h1>Upload a document</h1>
-<p>Choose one file with selectable text to get started.</p>
+<p>Choose a file. Scanned PDF pages may take longer to read.</p>
 <form id="extract" hidden>
 <label id="drop">
 <input type="file" id="source" name="file" accept=".pdf,.docx" aria-label="Choose PDF or DOCX">
@@ -41,6 +41,7 @@
 </form>
 <p id="feedback" role="status" tabindex="-1"></p>
 <div id="controls" hidden>
+<p class="quality" id="quality"></p>
 <div class="row"><a class="link" id="original" target="_blank" rel="noopener">Open original <i data-lucide="external-link"></i></a>
 <button id="remove" type="button">Delete document</button></div>
 <p id="setup" class="notice" hidden></p>
@@ -54,11 +55,11 @@
 <p>Delete your file here or let it expire automatically after <span id="ttl">the configured time</span>.</p></section>
 <section class="card hints"><span class="icon"><i data-lucide="lightbulb"></i></span>
 <h2>For a clearer result</h2>
-<p>Use an unlocked document. If you can’t select or copy the text, try exporting a text-based version first.</p></section>
+<p>Use an unlocked document. Tesseract can read English PDF scans when installed. Check OCR text against the original.</p></section>
 </aside>
 
 </main>
 <main id="review" class="workspace" hidden aria-label="Document review"></main>
-<script type="module" src="/js/upload.js"></script>
+<script type="module" src="/js/start.js"></script>
 <footer><span class="status" role="status">Checking server…</span><a href="/docs">API documentation ↗</a></footer>
 </div></body></html>

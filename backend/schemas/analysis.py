@@ -27,7 +27,19 @@ class Deadline(Finding):
     date_value: date | None = None
 
 
+class Risk(BaseModel):
+    category: str
+    severity: Literal["high", "medium", "low"]
+    explanation: str
+    next_action: str
+    evidence_ids: list[str]
+
+
 class Analysis(DocumentResponse):
+    analysis_date: date = Field(default_factory=date.today)
+    risks: list[Risk] = []
+    incomplete: bool = False
+    demo: bool = False
     document_type: str
     title: str
     summary: str

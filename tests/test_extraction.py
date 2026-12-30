@@ -35,7 +35,7 @@ def word():
 
 @pytest.fixture
 def client(tmp_path):
-    with TestClient(create_app(Settings(UPLOAD_DIR=tmp_path, MAX_UPLOAD_SIZE_MB=1))) as c:
+    with TestClient(create_app(Settings(APP_ENV="test", UPLOAD_DIR=tmp_path, MAX_UPLOAD_SIZE_MB=1))) as c:
         yield c
 
 

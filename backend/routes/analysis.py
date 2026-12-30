@@ -17,8 +17,8 @@ router = APIRouter()
 async def analyze(body: DocumentRef, request: Request, response: Response,
                   x_gemini_consent: str = Header(default="")) -> Analysis:
     store = request.app.state.documents
-    cookie = request.cookies.get(COOKIE)
-    record = store.get(body.document_id, cookie)
+    cookie = request.state.owner
+    record = await run_in_threadpool(store.get, body.document_id, cookie)
     if x_gemini_consent != "yes":
         raise HTTPException(403)
     response.headers["Cache-Control"] = "no-store"
@@ -26,10 +26,18 @@ async def analyze(body: DocumentRef, request: Request, response: Response,
         return record.analysis
     if record.analyzing:
         raise HTTPException(409)
+    if hasattr(store, "reserve"):
+        lease = await run_in_threadpool(store.reserve, body.document_id, cookie)
+        result = None
+        try:
+            result = await run_in_threadpool(ai_analyzer.analyze, request.app.state.settings, record)
+        finally:
+            await run_in_threadpool(store.finish, body.document_id, cookie, lease, result)
+        return result
     record.analyzing = True
     try:
         result = await run_in_threadpool(ai_analyzer.analyze, request.app.state.settings, record)
-        store.get(body.document_id, cookie)
+        await run_in_threadpool(store.get, body.document_id, cookie)
         record.analysis = result
         return result
     finally:
@@ -40,7 +48,7 @@ async def analyze(body: DocumentRef, request: Request, response: Response,
              description="Recompute eligibility using the current profile and cached analysis.",
              summary="Generate a personalised action plan")
 async def action_plan(body: ProfileRequest, request: Request, response: Response) -> ActionPlan:
-    record = request.app.state.documents.get(body.document_id, request.cookies.get(COOKIE))
+    record = await run_in_threadpool(request.app.state.documents.get, body.document_id, request.state.owner)
     if record.analysis is None:
         raise HTTPException(409)
     response.headers["Cache-Control"] = "no-store"

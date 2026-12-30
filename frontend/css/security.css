@@ -1,0 +1,22 @@
+#security h2 {margin:12px 0}
+#security .button,#security .pill,#backup button {margin-top:16px}
+#security .account-panel {background:linear-gradient(110deg,var(--white) 55%,var(--soft))}
+#security .file-row {margin:0}
+#security p {margin-bottom:16px}
+#security .current {background:var(--lime);padding:4px 12px;border-radius:var(--pill)}
+#editor {background:var(--white);color:var(--ink);width:min(96vw,490px);padding:24px;border:0;border-radius:var(--radius)}
+#editor::backdrop {background:var(--scrim)}
+#editor .top {display:flex;justify-content:space-between;align-items:center;gap:12px}
+#editor h2 {margin:0}
+#editor input {min-width:0;width:100%}
+#qr {display:block;margin:auto;width:min(100%,245px)}
+#seed {display:block;padding:8px;background:var(--soft);text-align:center}
+#codes {display:grid;gap:5px;font-size:clamp(11px,3vw,16px);padding:16px 0}
+#codes code {padding:5px;background:var(--soft);text-align:center}
+#error {color:var(--error);margin-top:12px}
+#notice {margin:0 0 12px}
+#security #guard {font-weight:600;color:var(--ink)}
+#unusual .file-row {border:0;background:var(--cream);padding:16px;border-radius:16px;margin-bottom:10px}
+#security #reload {display:block}
+#term {max-width:100%;padding:10px;border:1px solid currentColor;border-radius:12px}
+#security .file-row {flex-wrap:wrap;overflow-wrap:anywhere}

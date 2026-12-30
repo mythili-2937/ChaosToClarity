@@ -16,3 +16,5 @@ F1 and F2 used Codex for markup, styles, JavaScript, original SVG artwork and Ch
 F3 and F4 used Codex for dynamic profile fields, dashboard UI and browser testing with simulated analysis. No real applicant information was used.
 F5 and F6 used Codex for viewer navigation, action export, a source-text preview option, CSS and Playwright checks with synthetic sources. Playwright is an optional development dependency.
 C2 and C3 used Codex for public settings, session recovery, integration fixes and synthetic end-to-end checks. The browser suite intercepts SDK transport in the test process only.
+
+The advanced edition used OpenAI Codex to extend the existing project, prepare fictional sample notices and reviewed demonstration rules, and create tests and documentation. Demo data is bundled locally and explicitly labelled. Tesseract performs English OCR. ReportLab creates PDFs using bundled Inter fonts. Gemini is configured on the server and receives extracted user text only after consent. The simulator, risk heuristics, eligibility engine and reporting do not call Gemini. Automated Gemini tests use mocks. No live model performance or accuracy claims are made.

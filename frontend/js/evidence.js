@@ -66,10 +66,10 @@ export function openViewer(id, docUrl) {
     citation = data.evidence.find(e => e.id === value) || data.evidence[0];
     choices.value = citation.id;
     insight.replaceChildren();
-    const items = [...data.requirements, ...data.hidden_conditions, ...data.deadlines,
+    const items = [...data.requirements, ...data.risks, ...data.hidden_conditions, ...data.deadlines,
       ...data.required_documents, ...(state.plan?.actions || [])];
     const related = items.filter(item => item.evidence_ids.includes(citation.id));
-    for (const text of new Set(related.map(item => item.title || item.description || item.text))) {
+    for (const text of new Set(related.map(item => item.title || item.description || item.explanation || item.text))) {
       node(insight, "h3", text);
     }
     node(insight, "strong", citation.verified ? "Matched quotation" : "Needs verification");

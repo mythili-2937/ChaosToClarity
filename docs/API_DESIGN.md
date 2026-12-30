@@ -1,10 +1,28 @@
 # HTTP contracts
 
-Base path /api/v1. Use same-origin requests. Swagger is available at /docs and machine-readable schemas at /openapi.json. All nine operations are active. [Download the OpenAPI specification](openapi.json) for client tooling.
+Base path /api/v1. Use same-origin requests. In development Swagger is available at /docs and machine-readable schemas at /openapi.json. Account authentication is required for document and decision routes. [Download the OpenAPI specification](openapi.json) for client tooling.
 
 | Method and path | Input | Intended success |
 |---|---|---|
+| GET /admin/overview | days, 1–90 | Aggregate trends, site usage, member counts, defaults and recent changes |
+| GET /admin/users | search and page | Username matches, role, status and daily quotas |
+| POST /admin/limits | uploads, analyses, site_limit | Set shared daily defaults |
+| POST /admin/limits/inherit | none | Restore deployment settings |
+| POST /admin/users/{uid}/limits | uploads, analyses | Set individual daily quotas |
+| POST /admin/users/{uid}/actions/{action} | suspend, reactivate, logout, inherit or reset | Apply audited action |
+| POST /account/request-verification | email | 202, queue registration link |
+| POST /account/register | username, password, token | Verify address, create account and session |
+| POST /account/request-link | signed-in legacy member, email | 202, request recovery address verification |
+| POST /account/verify-email | signed-in member, token, current password in password | Attach verified address |
+| POST /account/forgot-password | email | 202, generic response |
+| POST /account/reset-password | token, new password in password | Replace password and revoke all sessions |
+| POST /account/login | username and password | Sign in and rotate local session |
+| POST /account/logout | none | Revoke current session |
+| GET /account/me | session cookie | Username, quota counters, UTC reset and active document metadata |
+| DELETE /account/me | password | Delete account, sessions and documents |
 | GET /health | none | {"status":"ok","service":"ChaosToClarity","version":"0.1.0"} |
+| POST /documents/demo/{name} | scholarship, welfare or internship | Account-owned ReviewSnapshot with pre-analysed sample |
+| POST /reports/decision | ReportRequest | Private PDF attachment |
 | GET /config | none | Public upload size, lifetime, text limit and analysis configuration flag |
 | GET /documents/{document_id} | owner session and path ID | File metadata, cached analysis or null, remaining seconds and analyzing flag |
 | POST /documents/upload | multipart/form-data field file | UploadResponse; DOCX page_count may be null |
@@ -26,13 +44,13 @@ Responses include 200 success, 400 invalid request, 403 access denied, 404 missi
 
 ## B2 document lifecycle
 
-POST /documents/upload uses multipart field file and returns UploadResponse with an HttpOnly SameSite Strict ctc_session cookie. Send the same cookie on preview and deletion. PDF preview is inline and DOCX is an attachment. Missing and expired IDs return 404, another owner gets 403. A successful DELETE returns 200. Character counts sum cleaned source lengths without inserted separators.
+POST /documents/upload uses multipart field file and returns UploadResponse after authentication. Login and registration set the HttpOnly SameSite Strict ctc_account cookie. Send this cookie on preview and deletion. PDF preview is inline and DOCX is an attachment. Missing and expired IDs return 404, another owner also gets 404. A successful DELETE returns 200. Character counts sum cleaned source lengths without inserted separators.
 
 The default file limit is 10 MiB plus 64 KiB multipart overhead. DOCX archives are limited to 2,000 entries and 50 MiB uncompressed. Extraction is bounded to 500 PDF pages, 100,000 paragraphs and five million raw characters. Oversize requests return 413. Unsupported formats return 415. Invalid, locked and textless documents return 400. Missing fields return 422. At capacity the server returns 503.
 
 ## B3 and B4
 
-Use the upload session cookie for both POST operations. For /documents/analyze send {"document_id":"doc_id_from_upload"} with the additional X-Gemini-Consent header set to yes after permission. A missing consent header returns 403. Successful output is cached until deletion or expiry.
+Use the account session cookie for both POST operations. For /documents/analyze send {"document_id":"doc_id_from_upload"} with the additional X-Gemini-Consent header set to yes after permission. A missing consent header returns 403. Successful output is cached until deletion or expiry.
 
 For /eligibility/evaluate send {"document_id":"doc_id_from_upload","profile":{"score":8}} replacing score with a returned question field. Supply JSON numbers, booleans, text or YYYY-MM-DD dates. Scalar answers assume the question's unit. Explicit quantities can use {"value":8,"unit":"points"}. Unknown fields cannot change server rules. Absent analysis returns 409. Unverified quotes and uncertain conditions require manual verification.
 
@@ -243,3 +261,39 @@ GET /api/v1/documents/{document_id}/preview retains the binary response by defau
 GET /api/v1/config returns max_upload_size_mb, document_ttl_minutes, analysis_character_limit and analysis_configured. The boolean indicates both fields are present. It does not validate the credentials, model or quota. The endpoint returns no secrets.
 
 GET /api/v1/documents/{document_id} returns a private, uncached ReviewSnapshot with file, analysis, remaining_seconds and analyzing. It never triggers inference, refreshes the expiry deadline or stores profile answers. Missing, expired and deleted records return 404. An invalid owner cookie returns 403. The session cookie path is /api/v1.
+
+## Advanced edition
+
+- POST /api/v1/documents/demo/scholarship creates a account-owned record from a bundled PDF and its validated rules. Substitute welfare or internship. No request body. Unknown names return 404. Keep the session cookie and use file.document_id with existing operations. Both file.demo and analysis.demo are true. Demo access never sends data to Gemini.
+- POST /api/v1/reports/decision accepts {"document_id":"doc_id_from_upload","profile":{"cgpa":6,"income":150000},"completed":["action0","doc0"]}. The optional completion keys use zero-based positions in the original plan. Send the actual profile. Only rule-linked answers are printed. Each report answer is limited to 512 characters, with at most 100 fields. The response is an application/pdf attachment with private, no-store caching. The file is generated in memory. No owner access returns 403, an expired record returns 404, missing analysis returns 409 and invalid input returns 422.
+- POST /api/v1/eligibility/evaluate also handles hypothetical comparisons. The browser sends an isolated, temporary profile. This endpoint never invokes Gemini. Strict comparisons require crossing a boundary even when the numeric distance is zero.
+- UploadResponse adds quality (readable, review OCR or partial), ocr_pages, incomplete_pages and demo. Pages are one-based. OCR_UNAVAILABLE and NO_TEXT are HTTP 400 failures when no usable text remains.
+- Analysis adds analysis_date, incomplete, demo and risks. Each risk contains category, severity, explanation, next_action and evidence_ids. Resolve IDs through evidence. Empty IDs or unverified evidence indicate a missing citation. Never infer missing quotations.
+- HTTP 429 RATE_LIMIT or BUSY includes Retry-After seconds. Provider failures return HTTP 503 and one of AI_CONFIG, AI_KEY, AI_MODEL, AI_QUOTA, AI_TIMEOUT, AI_TEMPORARY, AI_RESPONSE or AI_REQUEST. Retry later for transient errors. Check credentials and provider permissions privately.
+
+See [email lifecycle](EMAIL.md) for expiry and throttling. Link requests return accepted and local_preview. Invalid or consumed tokens return 400.
+
+Admin endpoints require an active admin session. Unauthenticated requests return 401. Ordinary accounts receive 403. Account responses include is_admin. See [admin guide](ADMIN.md).
+
+## Account security
+
+- POST /account/login accepts username and password. HTTP 401 SECOND_FACTOR means resubmit both with code. No session is issued until both checks pass. INVALID_CODE rejects used or incorrect codes.
+- GET /account/security returns enabled, remaining, sessions and events for the signed-in user. GET /account/me includes two_factor and admin_requires_2fa.
+- POST /account/security/setup requires password. Use the private secret or QR data URL in the response to pair an app. POST /account/security/enable requires password and code. Save the returned codes immediately.
+- POST /account/security/regenerate and /account/security/disable require password and code. POST /account/security/password takes password, new_password and code when enabled. DELETE /account/me also requires code when enabled.
+- POST /account/security/sessions/{device_id} revokes another session belonging to the caller. Use others for all other sessions.
+- GET /admin/overview includes aggregate security counts. Production admin routes return HTTP 403 ADMIN_MFA until enrolled.
+
+Never log security request bodies or responses. See [security guide](SECURITY.md).
+
+## Login protection under /api/v1
+
+POST /account/login returns HTTP 429 with error.code LOGIN_LOCKED and Retry-After in seconds during a temporary lock. GET /account/security adds locked_until (Unix seconds or null), alerts_enabled (verified address) and local_preview (local mail mode). The events array includes unusual login reasons. POST /admin/users/{uid}/actions/unlock clears the target member’s login guard under existing admin permissions. It does not reactivate a suspended member.
+
+## Device and session endpoints under /api/v1/account/security
+
+All requests require an active session. GET the base path for trusted browser records, session last_seen, effective expiry, trusted status, idle seconds and limit. Browser and session times use Unix seconds.
+
+- POST /trust takes password and optional code (required with 2FA), sets an HttpOnly browser cookie and returns an empty codes array. At ten active approvals, forget a browser first.
+- POST /devices/{ref} removes an owned approval and its linked remote sessions. Returns revoked true or HTTP 404 for unknown or unowned references.
+- GET /audit?page=1&search=browser returns events and a more flag. Each event has stamp in Unix milliseconds, kind, device and network. Search only event names. Use pages of 50, newest first. Avoid personal data in search terms.

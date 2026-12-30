@@ -7,7 +7,7 @@ from .test_analysis import CONSENT, URL, draft
 
 
 def test_public_configuration(tmp_path):
-    settings = Settings(UPLOAD_DIR=tmp_path, MAX_UPLOAD_SIZE_MB=4, DOCUMENT_TTL_MINUTES=12,
+    settings = Settings(APP_ENV="test", UPLOAD_DIR=tmp_path, MAX_UPLOAD_SIZE_MB=4, DOCUMENT_TTL_MINUTES=12,
                         GEMINI_API_KEY="private-test-value", GEMINI_MODEL="model")
     with TestClient(create_app(settings)) as c:
         r = c.get("/api/v1/config")

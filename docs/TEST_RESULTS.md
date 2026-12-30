@@ -58,3 +58,60 @@ Fresh Linux Python 3.12 installation from the extracted project. 71 pytest tests
 All four Chromium scenarios passed from the extracted project. PDF and DOCX flows covered extraction, refresh, profile, source text navigation, filtered tasks, export, re-evaluation and deletion across six viewport sizes. Recovery covered failed configuration fetch, a 1 MiB custom limit, simulated analysis failure, interrupted action planning, retry with preserved input and expiry. Local-only mode displayed setup instructions and permitted extraction and deletion. The provider HTTP response was simulated while using the real Google Gen AI SDK.
 
 No live Gemini request, Windows F5 debugger, physical devices or other browser engines were tested.
+
+## Advanced edition
+
+The initial unchanged suite passed 71 tests. The expanded suite passed 93 tests under Linux with Python 3.12, including real English Tesseract on image-only and mixed PDFs. The existing Starlette TestClient warning about httpx remains. No existing test was dropped. The OpenAPI count now includes both new routes and explicit checks for the original paths.
+
+Checks include absent OCR, uncertain OCR, unreadable and native documents, contradictory limits, ambiguity, alternative wording, past deadlines, duplicate inference, owner restrictions, retry success and exhaustion, quota, model, authentication, timeout, malformed output, admission limits and all three sample PDFs. Report tests inspect A4 output, multiple pages, private cache headers, actual answers and omission of unrelated data. Report pages were also rendered and checked visually.
+
+All seven Chromium flows passed. Two used synthetic PDF and DOCX uploads with simulated Google HTTP responses. Recovery injected failures. Local-only extraction and all three Try Demo paths ran with live analysis disabled. The scholarship test changed 6 to 9 in the simulator, checked the original result and actual PDF remained unchanged, then reset the simulation. The original detector mistakenly flagged “must not exceed” as an exception. The fix preserves the explicit upper bound. The test fixture for scans uses compressed PDF images to stay inside the test configuration's 1 MiB limit.
+
+No live API credentials, Windows debugging, physical devices, deployed service, production load or live model availability were verified.
+
+Gemini compatibility patch: 99 pytest tests passed, one Starlette deprecation warning. SDK 1.75.0 with mocked HTTP transport. Prior schema equality verified. Live model verification pending credentials and consent.
+
+Verification task update — 100 tests passed with one Starlette deprecation warning. The new workflow regression simulates Gemini and uses real PDF extraction and downstream routes. No live credentials were available during this run.
+
+## Private production build
+
+106 pytest checks passed with one Starlette warning. Docker build and offline container smoke test passed as UID 10001 with read-only root, including authentication, health, sample upload and demo. Live Gemini, Render, hosted CI, Windows debugger and capacity under load remain unverified.
+
+## Individual accounts release
+
+- 111 pytest checks passed on Linux Python 3.12, one Starlette TestClient deprecation warning. Existing isolated component fixtures also exercise the legacy memory adapter.
+- Repeated all five account tests against disposable PostgreSQL 16. All passed. Two FastAPI instances shared the store. Concurrent quota claims, access isolation, persistence, revocation, registration limits and analysis caching were checked.
+- Chromium passed the authenticated account layout at six viewport sizes plus PDF, DOCX, recovery, local-only and three demo flows. A separate mobile test verified registration, logout, re-login and deleting a recovered document.
+- Non-root read-only Docker smoke test passed with disposable SQLite. Google API responses in tests were simulated. No hosted Render, real Gemini, Windows debugger, security audit or peak capacity test was performed.
+
+## Email verification and password recovery
+
+- 118 pytest checks passed on Linux Python 3.12 with one Starlette TestClient deprecation warning. The account and recovery subset also passed 10/10 with a disposable PostgreSQL 16 database.
+- Chromium verified local preview registration, reset and subsequent sign-in, alongside PDF, DOCX, recovery, local-only and three fictional demos.
+- An isolated localhost SMTP server accepted a synthetic reset message after verified STARTTLS and authentication. Unit tests simulated SMTP on ports 465 and 587. No external provider or real inbox was used.
+- The non-root Docker smoke test passed with synthetic credentials. Hosted deployment, Windows debugging and live Gemini remain unverified.
+
+## Administrator edition
+
+- 120 Python tests passed on Linux Python 3.12 with a Starlette TestClient deprecation warning. The 12-test account, recovery and administrator subset passed on PostgreSQL 16 using a fresh disposable database.
+- Chromium checked restricted access, admin login, the date selector, search, custom quotas, suspension and reactivation. Dashboard and editor widths were checked at 320, 390, 768, 844, 1024 and 1440 pixels. Existing browser scenarios passed with mocked Gemini responses and local email previews.
+- The non-root Docker image passed the offline account, upload and demo smoke check. No live Gemini, external SMTP, hosted deployment, Windows debugger or load testing occurred in this release.
+
+## Account security edition
+
+125 Python tests passed on Linux Python 3.12 with one Starlette deprecation warning. The 15-test account, recovery, security and admin subset also passed on PostgreSQL 16. Tests included wrong and repeated codes, concurrent recovery-code consumption, session isolation, preserved factors after email reset, expired enrollment and production administrator enforcement.
+
+Chromium passed the existing workflows plus QR image loading, enrollment via a software-generated TOTP, recovery-code login and the activity view at six viewport widths. The non-root Docker smoke test passed. A physical authenticator scan, Windows debugger, real Gemini, external inbox and hosted deployment were not tested.
+
+## Login protection edition
+
+- SQLite pytest suite passed 132 tests. PostgreSQL passed the 22 selected account, recovery, security, alert and admin tests. Both runs reported a Starlette TestClient deprecation warning.
+- Chromium checks passed verification, reset, PDF and DOCX flows, interrupted recovery, local mode, three demos, admin management, authenticator setup, recovery, unusual login and lockout.
+- The extracted build started with the VS Code Uvicorn arguments on Linux. Registration, verification, authenticator setup, recovery code sign-in, lockout and local lock email preview passed.
+- Windows debugger and external SMTP delivery were not exercised.
+
+## Trusted devices edition
+
+- SQLite full suite passed 135 tests. PostgreSQL passed 13 selected device, security and alert tests. Both reported one Starlette TestClient deprecation warning.
+- Chromium passed the application flows including browser approval and audit search. Upload checks now wait for the file input to become enabled.
+- Extracted ZIP smoke test passed on Linux using the VS Code launch arguments. It covered registration, 2FA, browser trust and removal, audit lookup, lockout and a local alert preview. Windows debugging and real SMTP delivery remain unverified.

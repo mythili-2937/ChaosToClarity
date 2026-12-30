@@ -54,6 +54,55 @@
       },
       "problemMatcher": [],
       "group": "test"
+    },
+    {
+      "label": "Verify live Gemini with sample PDF",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+      },
+      "args": [
+        "verify_gemini.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Manage administrator access",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+      },
+      "args": [
+        "-m",
+        "backend.manage_admin",
+        "${input:adminOperation}",
+        "${input:adminUser}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "adminOperation",
+      "type": "pickString",
+      "description": "Administrator role",
+      "options": [
+        "grant",
+        "revoke"
+      ]
+    },
+    {
+      "id": "adminUser",
+      "type": "promptString",
+      "description": "Existing verified username"
     }
   ]
 }

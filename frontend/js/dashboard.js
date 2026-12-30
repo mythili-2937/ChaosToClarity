@@ -1,3 +1,5 @@
+import { request } from "./api.js";
+import { simulator } from "./simulator.js";
 import { openViewer } from "./evidence.js";
 import { exportBlueprint } from "./actions.js";
 import { original } from "./profile.js";
@@ -128,6 +130,30 @@ export function renderDashboard(root, navigate) {
   add(shortcuts, "button", "Action blueprint ↓", "button").onclick = () =>
     document.querySelector("#blueprint").scrollIntoView();
   add(shortcuts, "button", "Download plan ↓", "button").onclick = exportBlueprint;
+  add(shortcuts, "button", "What if?", "button").onclick = () => document.querySelector("#simulator").scrollIntoView();
+  const download = add(shortcuts, "button", "Download Report", "button");
+  const message = add(shortcuts, "small", "Private PDF · Includes your actual answers.", "report-note");
+  message.setAttribute("role", "status");
+  download.onclick = async () => {
+    download.disabled = true;
+    message.textContent = "Preparing private PDF…";
+    try {
+      const file = await request("/reports/decision", {method: "POST", pdf:true, data:{
+        document_id:state.document_id, profile:state.profile, completed:[...state.ticks]
+      }});
+      if (!download.isConnected) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = "ChaosToClarity-decision.pdf";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      message.textContent = "Download started. Keep your copy private.";
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      download.disabled = false;
+    }
+  };
   const left = add(root, "div", "", "stack");
   const right = add(root, "div", "", "stack");
   const summary = panel(left, "Document summary", "file-text");
@@ -141,6 +167,16 @@ export function renderDashboard(root, navigate) {
   requirements(left, analysis, result);
   checklist(left, "Action blueprint", "list-checks", plan.actions,
     "No actions identified. Check the original for omissions.", "action");
+  const risks = panel(right, "Document risk", "shield-alert");
+  if (!analysis.risks.length) add(risks, "p", "No flags detected. Verify the original for omissions.");
+  for (const risk of analysis.risks) {
+    const item = add(risks, "article", "", "entry");
+    add(item, "strong", risk.severity.toUpperCase() + " · " + risk.category, "severity " + risk.severity);
+    add(item, "p", risk.explanation);
+    add(item, "p", risk.next_action);
+    if (risk.evidence_ids.length) sources(item, risk.evidence_ids);
+    else add(item, "small", "No source available. Verify manually.");
+  }
   for (const [title, icon, items, cls] of [
     ["Deadlines", "calendar-days", plan.deadlines, "blue"],
     ["Conditions to check", "scan-search", analysis.hidden_conditions, ""]]) {
@@ -159,4 +195,5 @@ export function renderDashboard(root, navigate) {
   add(manage, "p", "Rechecking your answers resets the checklists. Reloading clears your answers and checklist progress.");
   const button = add(manage, "button", "Manage document", "button");
   button.onclick = () => navigate("upload");
+  simulator(root);
 }

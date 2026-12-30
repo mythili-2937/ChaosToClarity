@@ -1,10 +1,11 @@
 """Keep the provider schema flat. Build IDs and source links on the server."""
+from .risks import assess
 import math
 import re
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from ..schemas.analysis import Analysis, Requirement
 from .evidence_validator import cite
@@ -33,7 +34,7 @@ class Draft(BaseModel):
     title: str
     document_type: str
     summary: str
-    requirements: list[Rule]
+    requirements: list[Rule] = Field(max_length=100)
 
 
 def convert(value, kind):
@@ -103,4 +104,4 @@ def build(record, draft):
     result.profile_questions = list(questions.values())
     if not result.requirements:
         result.warnings.append("No requirements extracted. Check the original document.")
-    return detect(record, result)
+    return assess(record, detect(record, result))

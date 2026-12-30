@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: chaos-to-clarity
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    numInstances: 2
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: AUDIT_KEY
+        sync: false
+      - key: ADMIN_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: DOCUMENT_TTL_MINUTES
+        value: "20"
+      - key: MAX_CONCURRENT_REQUESTS
+        value: "4"
+      - key: GEMINI_CONCURRENCY
+        value: "1"

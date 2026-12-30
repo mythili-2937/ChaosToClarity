@@ -72,7 +72,7 @@ form.onsubmit = async event => {
         feedback.textContent = "Uploading " + percent + "%";
       } else {
         progress.removeAttribute("value");
-        feedback.textContent = "Upload complete. Extracting text…";
+        feedback.textContent = "Reading the document and checking scanned pages…";
       }
     });
     selected = null;
@@ -198,6 +198,9 @@ function present(file, analysis, seconds) {
   state.analysis = analysis;
   form.hidden = true;
   controls.hidden = false;
+  document.querySelector("#quality").textContent = (file.demo ? "Pre-analysed fictional demo · " : "") +
+    "Extraction: " + file.quality + (file.ocr_pages.length ? " · OCR pages " + file.ocr_pages.join(", ") : "") +
+    (file.incomplete_pages.length ? " · Check pages " + file.incomplete_pages.join(", ") : "");
   const pages = file.page_count ? file.page_count + (file.page_count === 1 ? " page · " : " pages · ") : "";
   feedback.textContent = file.filename + " · " + pages + file.character_count +
     " characters extracted. " + file.warnings.join(" ");
@@ -229,12 +232,26 @@ async function start() {
     document.querySelector("#ttl").textContent = config.document_ttl_minutes + " min";
     source.disabled = false;
     feedback.textContent = "";
+    const sample = location.hash.match(/^#demo-(scholarship|welfare|internship)$/)?.[1];
+    if (sample && !id) {
+      feedback.textContent = "Opening pre-analysed sample…";
+      const demo = await request("/documents/demo/" + sample, {method: "POST"});
+      remember(demo.file.document_id);
+      present(demo.file, demo.analysis, demo.remaining_seconds);
+      history.replaceState(null, "", "/upload.html");
+      navigate("profile");
+      return;
+    }
     if (!id) {
       form.hidden = false;
       return;
     }
     const snapshot = await request("/documents/" + id);
     present(snapshot.file, snapshot.analysis, snapshot.remaining_seconds);
+    if (sample) {
+      feedback.textContent += " An active document is open. Continue with it, or delete it and choose Try Demo again.";
+      history.replaceState(null, "", "/upload.html");
+    }
     if (snapshot.analyzing) feedback.textContent += " Analysis in progress. Refresh shortly.";
     if (location.hash === "#resume") navigate(snapshot.analysis ? "profile" : "upload", false);
   } catch (error) {

@@ -73,8 +73,6 @@ async def lifespan(application: FastAPI):
     tasks = [asyncio.create_task(sweep(application.state.documents))]
     if isinstance(application.state.documents, Database):
         tasks.append(asyncio.create_task(alerts.worker(application.state.documents)))
-        from .live_check import run
-        tasks.append(asyncio.create_task(run_in_threadpool(run,application.state.documents)))
     try:
         yield
     finally:

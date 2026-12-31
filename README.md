@@ -1,216 +1,779 @@
-# ChaosToClarity · Security monitoring edition
-From Information Overload to Informed Decisions.
+# ChaosToClarity
 
-Code Solstice '26 · NSUT · Decode the Boring
+**From Information Overload to Informed Decisions.**
 
-## One-time setup on Windows
+A document-analysis and eligibility-review application with account
+security, evidence-linked analysis, action planning, and optional
+Gemini-powered interpretation.
 
-1. Install Python 3.11+ and VS Code with Microsoft's Python and Python Debugger extensions.
-2. Extract the archive. Use File → Open Folder to open ChaosToClarity directly. The Explorer should show .vscode and backend at the top level.
-3. In Terminal → New Terminal run the following commands. Activation is optional.
+> **Code Solstice '26 · NSUT · Decode the Boring**
 
-```powershell
+------------------------------------------------------------------------
+
+## Table of Contents
+
+-   [Overview](#overview)
+-   [Key Capabilities](#key-capabilities)
+-   [Requirements](#requirements)
+-   [Installation and Local Setup](#installation-and-local-setup)
+-   [Configuration](#configuration)
+-   [Account Setup](#account-setup)
+-   [Two-Factor Authentication](#two-factor-authentication)
+-   [Administrator Access](#administrator-access)
+-   [Using the Application](#using-the-application)
+    -   [Try the Demo](#try-the-demo)
+    -   [Upload and Extract a Document](#upload-and-extract-a-document)
+    -   [Analyse a Document and Check
+        Eligibility](#analyse-a-document-and-check-eligibility)
+    -   [Review Evidence and Build an Action
+        Plan](#review-evidence-and-build-an-action-plan)
+-   [Security and Data Handling](#security-and-data-handling)
+-   [Optional PDF OCR](#optional-pdf-ocr)
+-   [Testing](#testing)
+-   [Running from the Terminal](#running-from-the-terminal)
+-   [Troubleshooting](#troubleshooting)
+-   [Production Deployment](#production-deployment)
+-   [Project Documentation](#project-documentation)
+-   [Important Limitations and
+    Disclosures](#important-limitations-and-disclosures)
+
+------------------------------------------------------------------------
+
+## Overview
+
+ChaosToClarity helps users turn lengthy notices and documents into
+structured information that is easier to review. Users can upload PDF or
+DOCX files, extract their text, optionally analyse the extracted content
+with Google Gemini, answer generated profile questions, review
+eligibility conditions, inspect supporting evidence, and create a
+prioritised action plan.
+
+The application supports local document extraction without an AI key.
+Live Gemini analysis is optional and requires a configured API key and
+explicit user consent.
+
+## Key Capabilities
+
+-   **Document upload and extraction:** Upload PDF and DOCX documents
+    and inspect extracted text and warnings.
+-   **Optional AI analysis:** Use Google Gemini to summarise a notice
+    and identify requirements and conditions.
+-   **Eligibility review:** Answer generated questions and compare
+    personal answers with extracted requirements.
+-   **Evidence viewer:** Navigate from a rule to its supporting source
+    text and page or paragraph.
+-   **Action blueprint:** Review prioritised tasks, deadlines, progress,
+    and supporting-document checklists.
+-   **Demo mode:** Explore the workflow using bundled fictional notices
+    without external API calls.
+-   **Accounts and security:** Email verification, password reset,
+    two-factor authentication, session management, trusted browsers, and
+    security audit logs.
+-   **Administrator dashboard:** Manage users and review usage and audit
+    information.
+
+------------------------------------------------------------------------
+
+## Requirements
+
+-   Python **3.11 or later**
+-   Visual Studio Code (recommended)
+-   Microsoft's **Python** and **Python Debugger** VS Code extensions
+-   Internet access for Swagger assets and live Gemini analysis
+-   Optional: Tesseract OCR for scanned English PDFs
+
+The setup instructions below use Windows PowerShell. macOS and Linux
+alternatives are included.
+
+## Installation and Local Setup
+
+### 1. Open the project
+
+1.  Install Python 3.11+ and VS Code.
+2.  Extract the project archive.
+3.  In VS Code, select **File → Open Folder** and open the
+    `ChaosToClarity` project folder.
+4.  Confirm that `.vscode` and `backend` are visible at the project
+    root.
+
+### 2. Create a virtual environment and install dependencies
+
+Open **Terminal → New Terminal** in VS Code and run:
+
+``` powershell
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 ```
 
-If the Python launcher is missing, replace py -3 with python. Check that your selected version is at least 3.11. After creating .venv you may replace the pip command with Terminal → Run Task → Install dependencies.
+If the Python launcher (`py`) is unavailable, use `python` instead.
+Confirm that the selected Python version is 3.11 or later.
 
-4. Press Ctrl+Shift+P → Python: Select Interpreter and select .venv/Scripts/python.exe.
-5. Press F5 and choose ChaosToClarity • FastAPI. Open http://127.0.0.1:8000/ once Uvicorn starts. Try /docs or /api/v1/health. Set a breakpoint in backend/routes/health.py and refresh the home page. Stop with Shift+F5 before restarting.
+Activation is optional. You can also use **Terminal → Run Task → Install
+dependencies** after creating the environment.
 
-For macOS/Linux use python3 -m venv .venv and .venv/bin/python in place of the Windows executable for pip, tests and interpreter selection.
+### 3. Select the Python interpreter
 
+1.  Press `Ctrl+Shift+P`.
+2.  Select **Python: Select Interpreter**.
+3.  Choose `.venv/Scripts/python.exe`.
 
-## Account setup
+### 4. Start the application
 
-Open **Account → Create an account** and request an email verification link. With SMTP_HOST blank, F5 writes the link to **uploads/mail-preview**. Open the newest verification file in VS Code and Ctrl+click its URL. Choose a username and a unique password with at least 12 characters. Save it in a password manager. Sign in on other devices using the same server. Account shows your daily allowance and all unexpired documents. Deleting your account requires your password and removes your documents and sessions.
+1.  Press `F5`.
+2.  Select **ChaosToClarity • FastAPI**.
+3.  Wait for Uvicorn to start.
+4.  Open <http://127.0.0.1:8000/>.
 
-Use **Forgot password?** to get a reset link. Existing users should sign in and select **Verify a recovery email**. Read [email setup and account migration](docs/EMAIL.md) before moving an existing database or enabling SMTP.
+Useful endpoints:
 
-F5 defaults to SQLite in uploads/accounts.sqlite3. Keep that directory private. For multiple application servers, share a PostgreSQL database as described in [Production](docs/PRODUCTION.md). The previous team password is obsolete. Keep your Gemini model and API key in a private .env for live analysis.
+-   Home: `http://127.0.0.1:8000/`
+-   Upload page: `http://127.0.0.1:8000/upload.html`
+-   API documentation: `http://127.0.0.1:8000/docs`
+-   Health check: `http://127.0.0.1:8000/api/v1/health`
 
-## Two-factor authentication
+To verify debugging, set a breakpoint in `backend/routes/health.py` and
+refresh the home page. Stop the server with `Shift+F5` before restarting
+it.
 
-Open **Account → Account security** to pair an authenticator, change your password, view login activity and revoke sessions. Save your ten recovery codes. See [security setup and recovery](docs/SECURITY.md). F5 creates uploads/.mfa-key locally when you enroll. Preserve it alongside the private database on upgrades. Production requires a shared MFA_KEY and enrolled administrators.
+### macOS and Linux
 
-## Admin dashboard
+From the project root:
 
-Create a verified account first. In VS Code choose **Terminal → Run Task → Manage administrator access**, select **grant**, enter the username and confirm its verified email in the terminal. Sign in again and open **Account → Admin dashboard**. No default administrator is created. See [administrator guide](docs/ADMIN.md) for user management, shared daily limits, usage charts, audit retention and role revocation.
-
-## Three-minute demonstration
-
-After signing in, open http://127.0.0.1:8000/ and select **Try Demo**. The three fictional notices run without a Gemini key, Tesseract, an external database or external API calls. The PDFs are bundled in sample_documents. No uploaded file is substituted with a demo.
-
-1. Select the scholarship. Enter 6 for CGPA and 150000 for annual household income. Open the analysis. Check the grade gap and source on page 1.
-2. Choose What if? and try 9 as a hypothetical grade. The simulated result changes. The original result and personal report still use 6. Reset the comparison. Only provide truthful information in real applications.
-3. Review the restriction, complete one action and download the A4 PDF. Downloads contain personal data. Store them privately.
-4. Use Manage document → Delete document, then Home → Try Demo to switch. The welfare scheme has unresolved payment timing. The internship has an expired deadline.
-
-## Advanced setup
-
-For macOS or Linux with Python 3.11 or later, from the extracted project root run
-
-```bash
+``` bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r backend/requirements.txt
 .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-ReportLab 4 is the new report dependency. The Google Gen AI SDK now requires 1.75 or later within 1.x. Keep GEMINI_MODEL in .env, initially gemini-3.5-flash-lite in the example. Model availability depends on the account. Only live analysis requires a key and explicit consent.
+Use `.venv/bin/python` for tests and other Python commands.
 
-### Optional English PDF OCR
+------------------------------------------------------------------------
 
-Windows PowerShell with WinGet
+## Configuration
 
-```powershell
+### Environment variables
+
+To customise settings, copy `.env.example` to `.env` once:
+
+``` powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env` in the project root. Keep it private and never commit it to
+Git.
+
+Configuration precedence:
+
+1.  Process environment variables
+2.  Values in the project `.env` file
+3.  Defaults in `backend/config.py`
+
+Restart the application after changing configuration.
+
+The application creates the configured uploads directory at startup, so
+the project directory must be writable. Keep uploaded files outside the
+frontend directory. Using the default `uploads` folder helps ensure
+runtime files remain ignored by Git.
+
+### Gemini configuration
+
+Only live AI analysis requires Gemini credentials.
+
+1.  Get an API key from [Google AI
+    Studio](https://aistudio.google.com/apikey).
+2.  Set `GEMINI_API_KEY` in `.env`.
+3.  Set `GEMINI_MODEL` to a model available to your account that
+    supports structured JSON output. The example configuration uses
+    `gemini-3.5-flash-lite`; model availability depends on the account.
+4.  Restart the application.
+
+Example:
+
+``` dotenv
+GEMINI_API_KEY=your_private_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Do not share or commit your API key. Review provider data terms and
+obtain consent before sending document text to Google.
+
+### Local database
+
+The default F5 configuration uses SQLite at:
+
+``` text
+uploads/accounts.sqlite3
+```
+
+Keep this directory private. For multiple application servers, use a
+shared PostgreSQL database as described in the production guide.
+
+------------------------------------------------------------------------
+
+## Account Setup
+
+1.  Open **Account → Create an account**.
+2.  Enter your details and request an email verification link.
+3.  If `SMTP_HOST` is blank, the application writes the verification
+    link to `uploads/mail-preview`.
+4.  Open the newest verification file in VS Code and `Ctrl`+click the
+    link.
+5.  Choose a username and a unique password containing at least 12
+    characters.
+6.  Store the password securely in a password manager.
+
+With the same server, you can sign in from other devices. The Account
+page displays your daily allowance and unexpired documents.
+
+Use **Forgot password?** to request a password-reset link. Existing
+users can sign in and select **Verify a recovery email**.
+
+Deleting an account requires the account password and removes its
+documents and sessions.
+
+Before moving an existing database or enabling SMTP, read [Email setup
+and account migration](docs/EMAIL.md).
+
+------------------------------------------------------------------------
+
+## Two-Factor Authentication
+
+Open **Account → Account security** to:
+
+-   Pair an authenticator app.
+-   Change your password.
+-   Review login activity.
+-   Revoke sessions.
+-   Save and use your recovery codes.
+
+**Save all ten recovery codes securely.**
+
+When MFA is enrolled locally, the application creates:
+
+``` text
+uploads/.mfa-key
+```
+
+Preserve this key with the private database when upgrading. Production
+deployments require a shared `MFA_KEY` and enrolled administrators. See
+[Security setup and recovery](docs/SECURITY.md).
+
+------------------------------------------------------------------------
+
+## Administrator Access
+
+No default administrator account is created.
+
+1.  Create and verify a normal account.
+2.  In VS Code, open **Terminal → Run Task → Manage administrator
+    access**.
+3.  Select `grant`.
+4.  Enter the account username.
+5.  Confirm the verified email when prompted.
+6.  Sign in again and open **Account → Admin dashboard**.
+
+Alternatively, on Windows run:
+
+``` powershell
+.\.venv\Scripts\python.exe -m backend.manage_admin grant YOUR_USERNAME
+```
+
+The administrator guide covers user management, shared daily limits,
+usage charts, audit retention, and role revocation:
+[docs/ADMIN.md](docs/ADMIN.md).
+
+------------------------------------------------------------------------
+
+## Using the Application
+
+### Try the Demo
+
+The demo is a quick way to explore the main workflow.
+
+1.  Sign in and open the home page.
+2.  Select **Try Demo**.
+3.  Choose one of the three fictional notices bundled in
+    `sample_documents`.
+
+The demo works without a Gemini API key, Tesseract, an external
+database, or external API calls. Demo PDFs are bundled with the project.
+Uploaded files are not replaced with demo content.
+
+Suggested demonstration:
+
+1.  Select the scholarship notice. Enter `6` for CGPA and `150000` for
+    annual household income. Open the analysis and inspect the grade gap
+    and source on page 1.
+2.  Select **What if?** and enter `9` as a hypothetical grade. The
+    simulated result changes, while the original result and personal
+    report continue to use `6`. Reset the comparison.
+3.  Review the restriction, complete an action, and download the A4 PDF.
+4.  Delete the document using **Manage document → Delete document**,
+    then return to **Home → Try Demo** to switch notices.
+5.  Review the welfare scheme's unresolved payment timing and the
+    internship notice's expired deadline.
+
+Use truthful information when completing real applications.
+
+### Upload and Extract a Document
+
+1.  Open `http://127.0.0.1:8000/upload.html`.
+2.  Select a public or synthetic PDF or DOCX file.
+3.  Drag one file into the drop zone or browse for it.
+4.  Check the filename, file type, and size.
+5.  Select **Upload & extract**.
+6.  Review the extracted character count and any warnings.
+7.  Select **Open original** to inspect the source document.
+8.  Delete the document when finished if it is no longer needed.
+
+The file selector supports keyboard access and drag and drop. Use the
+`×` control to replace a selected file before uploading. The default
+upload limit is 10 MiB; the browser reads the configured limit from
+FastAPI.
+
+The Swagger interface at `/docs` also supports upload, preview, and
+deletion.
+
+#### Extraction behaviour
+
+-   PyMuPDF extracts selectable PDF text page by page.
+-   `python-docx` extracts DOCX body and table paragraphs in document
+    order.
+-   DOCX headers, footers, and text embedded in images are outside this
+    release.
+-   Scanned PDFs can use optional English OCR.
+-   Encrypted PDFs and files with no readable text are rejected.
+-   Reading order and layout can vary.
+-   Blank pages, OCR failures, and partial extraction are reported
+    through warnings.
+
+Extracted text remains on the server for later analysis. The API returns
+metadata only.
+
+### Analyse a Document and Check Eligibility
+
+Live analysis requires Gemini configuration and explicit consent.
+
+1.  Configure `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`.
+2.  Restart the application.
+3.  Upload and extract a public or synthetic notice.
+4.  Review the permission and provider data terms.
+5.  Select the consent option before starting Gemini analysis.
+6.  Compare the generated summary and requirements with the original
+    document.
+7.  Review the generated questions on the profile page.
+8.  Answer questions using the displayed units. Leave unknown answers
+    blank.
+9.  Select **Check eligibility** or **View my analysis** to review the
+    result.
+
+Analysis accepts up to **200,000 cleaned characters**. Re-upload the
+document to request a fresh analysis.
+
+Important:
+
+-   A matching quotation establishes that text is present; it does not
+    prove that the model interpreted the rule correctly or found every
+    condition.
+-   A generated result is not an official eligibility determination.
+-   Profile answers are sent to the local Python server only.
+-   Deleting the document clears its local analysis, but it cannot
+    delete data already processed by Google.
+
+### Review Evidence and Build an Action Plan
+
+On the dashboard:
+
+-   Filter the breakdown by **Met**, **Gap**, or **Check**.
+-   Review the document summary, conditions, dates, deadlines, actions,
+    and supporting-document checklist.
+-   Select a page or paragraph link to inspect the original source.
+-   Select **Edit answers**, then **View my analysis**, to recalculate
+    the priority list using updated answers.
+
+Counts include optional criteria, but only mandatory rules determine the
+overall result. Missing answers can leave requirements unresolved.
+
+#### Evidence viewer
+
+From **Your analysis**, open **Evidence viewer**, or expand **Check
+source** under a rule and select its page or paragraph.
+
+The viewer highlights the first matching span of verified text. Use:
+
+-   **Previous** and **Next** to inspect context.
+-   **Return to citation** to go back to the relevant rule.
+-   The reference selector to choose another source.
+-   `Escape` or **Close** to exit.
+
+The original PDF uses the browser's PDF viewer. If the browser downloads
+PDFs or cannot display them inline, use **Highlighted text** or **Open
+PDF**. DOCX files show extracted paragraphs, including table text, and
+provide a download link to the original file.
+
+#### Action blueprint
+
+The action blueprint presents prioritised tasks. Filter by **To do**,
+**Done**, or **High priority**.
+
+The supporting-document checklist is independent of the action list.
+**Download plan** exports a UTF-8 text file containing progress,
+deadlines, and source references. Keep the exported file private.
+
+Deleting the server-side document does not remove files already
+downloaded.
+
+------------------------------------------------------------------------
+
+## Security and Data Handling
+
+-   Documents are private to the signed-in account.
+-   Locally stored documents expire after **60 minutes**.
+-   Database cleanup runs every **30 seconds**.
+-   Signing out revokes the current session but leaves files available
+    until deletion or expiry.
+-   The local SQLite database persists across F5 restarts.
+-   Multipart processing may use temporary system files.
+-   The browser stores only an opaque file identifier in tab session
+    storage.
+-   The backend checks a separate HttpOnly session cookie for document
+    operations.
+-   Reloading in the same tab can reopen cached analysis without another
+    Gemini request. Answers, personalised results, and checklist ticks
+    are cleared on reload.
+-   Browser storage and URL parameters do not contain profile answers.
+-   Clearing the page does not delete the server-side document. Delete
+    it explicitly or wait for expiry.
+
+### Login protection and trusted devices
+
+Five failed sign-in attempts within ten minutes trigger a 15-minute
+sign-in lock. Verified accounts receive security alerts.
+
+Under **Account → Account security**, users can:
+
+-   Review unusual activity and end unfamiliar sessions.
+-   Choose **Trust this browser** on a private device.
+-   Review last activity and forget a trusted browser.
+-   Sign out remotely.
+-   Search the 30-day security audit log.
+-   Save an audit-log page as JSON.
+
+A trusted browser still requires normal authentication.
+
+Default session limits are:
+
+-   Maximum sessions: 5
+-   Inactivity timeout: 1 hour
+-   Maximum session lifetime: 12 hours
+
+Local development writes private email previews to
+`uploads/mail-preview` when SMTP is not configured. Configure SMTP for
+actual email delivery.
+
+See [Security guide](docs/SECURITY.md) and [Audit guide](docs/AUDIT.md).
+
+### Security monitoring
+
+After registering and verifying an account, grant administrator access
+as described above and open `/admin.html`.
+
+The security monitor refreshes every five seconds while visible. Select
+**Verify audit log** to run an immediate integrity check.
+
+Keep `uploads/.audit-key` private and backed up with the other private
+configuration. Read the [deployment checklist](docs/PRODUCTION.md) and
+[audit guide](docs/AUDIT.md) before upgrading a shared database.
+
+------------------------------------------------------------------------
+
+## Optional PDF OCR
+
+Native PDF text extraction is preferred. OCR is optional and intended
+for scanned English PDFs.
+
+### Windows
+
+Install Tesseract using WinGet:
+
+``` powershell
 winget install --id UB-Mannheim.TesseractOCR -e
 tesseract --version
 tesseract --list-langs
 ```
 
-Restart VS Code after installation. If Tesseract is outside PATH, set TESSERACT_CMD=C:/Program Files/Tesseract-OCR/tesseract.exe in the project .env using the actual installation path. Confirm eng is installed. On Debian or Ubuntu install with the following command.
+Restart VS Code after installation and confirm that the `eng` language
+is installed.
 
-```bash
+If Tesseract is not on `PATH`, set `TESSERACT_CMD` in `.env` using the
+actual installation path. For example:
+
+``` dotenv
+TESSERACT_CMD=C:/Program Files/Tesseract-OCR/tesseract.exe
+```
+
+### Debian or Ubuntu
+
+``` bash
 sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
 ```
 
-Native text is preferred. Review OCR transcriptions against original pages, especially names, amounts and dates. Blank pages, OCR failures and partial extraction appear in warnings. If the whole document is unreadable, choose a better copy. Use local OCR only on trusted samples.
+Review OCR output against the original pages, especially names, amounts,
+and dates. If the entire document is unreadable, use a better copy. Use
+local OCR only on trusted samples.
 
-### Public server setup
+------------------------------------------------------------------------
 
-See [the release guide](docs/PRODUCTION.md) for Docker, Render, credentials, limits and rollback. Keep APP_ENV=development for local F5. Production requires HTTPS, a shared PostgreSQL database and Gemini credentials.
+## Testing
 
-## Terminal alternatives
+### Backend tests
 
-From the project root on Windows run one command at a time.
+After installing dependencies, run:
 
-```powershell
+``` powershell
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Stop any other server using port 8000 before F5. If imports fail, rerun the install task in the extracted project. Use HTTP to open pages so the JavaScript modules and API share an origin.
+Or select **Terminal → Run Task → Run backend tests** in VS Code.
 
-Startup and local extraction require no key. To override settings copy .env.example to .env. Running python -m backend.main with the virtual environment uses APP_HOST and APP_PORT. F5 pins the requested local address. Keep uploads outside frontend.
+The tests use generated documents and simulated Gemini responses. A real
+Gemini API key is not required.
 
-## What's usable
+### Optional frontend checks
 
-The landing page and upload interface include local fonts and Lucide icons. Swagger assets and live Gemini analysis require internet access.
+Frontend checks require Playwright and Chromium. They are separate from
+the standard setup.
 
-See [overview](docs/PROJECT_OVERVIEW.md), [API contracts](docs/API_DESIGN.md), [architecture](docs/ARCHITECTURE.md), [design](docs/UI_DESIGN_SYSTEM.md), [plan](docs/DEVELOPMENT_PLAN.md), [testing](docs/TEST_RESULTS.md), [contributions](docs/CONTRIBUTIONS.md) and [disclosures](docs/AI_DISCLOSURE.md).
-
-## B1 configuration
-
-Process environment variables take precedence over the project .env file, followed by defaults in backend/config.py. Restart after changes. Use a port from 1 through 65535 and positive integer limits for upload size and retention. Startup creates the configured uploads directory, so the extracted project should be writable. Use the default uploads folder to keep future files ignored by Git. 
-
-## B2 · Try a document
-
-After F5 open http://127.0.0.1:8000/upload.html and choose a public or synthetic PDF or DOCX. Drag one file into the drop zone or browse for it. Check its filename, type and size, then select Upload & extract. Check the character count and any warnings, open the original, then delete it. A DOCX downloads for viewing in a compatible editor. Swagger at /docs also supports upload, preview and deletion in the same browser.
-
-Extracted text stays on the server for future analysis. The API returns metadata only. PyMuPDF reads selectable text by page. python-docx reads body and table paragraphs in document order. DOCX headers, footers and image text are outside this release. PDF scans use optional English OCR. Encrypted PDFs and files with no readable text are rejected. Layout and reading order can vary.
-
-Documents are private to the signed-in account and expire after 60 minutes locally. Database cleanup runs every 30 seconds. Signing out revokes the current session while leaving files available until deletion or expiry. Local SQLite persists across F5 restarts. Multipart processing may use temporary system files.
-
-## B3 and B4 · Analyse and check eligibility
-
-1. Get a Gemini API key from https://aistudio.google.com/apikey. In the project root copy .env.example to .env once (PowerShell command below). Skip copying if you already have .env.
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-2. Edit .env privately. Set GEMINI_API_KEY to your key and GEMINI_MODEL to an available model supporting structured JSON, for example gemini-3.5-flash-lite if offered in your account. Never commit .env. Restart with Shift+F5 then F5.
-3. Go to http://127.0.0.1:8000/upload.html and extract a public or synthetic notice. Review permission and provider data terms before ticking consent. Analyse with Gemini sends extracted text to Google and can consume quota. Use only documents you can share.
-4. Compare the generated summary and requirements with the original. Matching quotations establish text presence only. They do not guarantee the model interpreted a rule correctly or found every condition.
-5. Answer the generated questions on the profile page. Use the displayed units. Leave unknown answers blank. Check eligibility as often as needed. Profile answers go to the local Python server only. A result is not an official determination.
-6. Delete the document to clear its local analysis. This does not delete any data already processed by Google.
-
-Analysis accepts up to 200,000 cleaned characters. Reupload to request fresh analysis. A 503 can indicate missing settings, unavailable model, quota, timeout or invalid model output. A 409 means analysis is pending or required. No synthetic results are substituted. Open the profile and dashboard through the upload flow to retain your active review.
-
-## B5 and B6 · Evidence, actions and tests
-
-On the dashboard, inspect the conditions, dates and document checklist. Follow a page link to open the original PDF or download the DOCX. Choose Edit answers and then View my analysis to recalculate the priority list from current answers. Checkbox progress lasts until you recheck, reload or delete the file.
-
-English cue matching can miss unusual phrases, wrapped lines and conditions elsewhere in the document. Verify all requirements and dates with the issuer. Time zones and times of day are not interpreted. A confirmed text match does not validate a model's interpretation.
-
-Use Terminal → Run Task → Run backend tests after installation. Tests use generated documents and simulated Gemini responses. No real key is needed. Open /docs for Swagger or import [the OpenAPI file](docs/openapi.json). See [API examples](docs/API_DESIGN.md) for a session-aware workflow.
-
-## F1 and F2
-
-Start at http://127.0.0.1:8000/ and select Get started. The file selector supports keyboard access and drag and drop. Use the × button to replace a selection before uploading. The browser reads the file limit from FastAPI. The default is 10 MiB. Transfer progress is followed by an indeterminate extraction phase. After extraction use Open original to check the file. Delete it to start over. Continue on the same page for optional Gemini analysis.
-
-## F3 and F4 · Profile and dashboard
-
-Start on the upload page. After Gemini analysis, the app opens /profile.html and generates questions from the returned schema. Follow Check source to see a quotation. Answer what you know, then choose View my analysis. Missing answers can leave requirements unresolved.
-
-On /dashboard.html, filter the breakdown by Met, Gap or Check. Counts include optional criteria. Only mandatory rules decide the overall result. Check the document summary, conditions, deadlines, actions and supporting documents. Edit answers recalculates both results and clears the checklists on resubmission. Manage document lets you delete the original or return to the profile.
-
-The review uses in-memory navigation. Reloading recovers the document and cached analysis in the same tab, while clearing answers, personalised results and checklist ticks. Neither browser storage nor URL parameters hold your answers. Clearing the page does not delete the server copy. Delete it explicitly or wait for expiry.
-
-## F5 · Evidence viewer and action blueprint
-
-From Your analysis, choose Evidence viewer or expand Check source below a rule and choose its page or paragraph. The viewer highlights the first matching span of verified text. Use Previous and Next for context, Return to citation to jump back, or choose a reference from the selector. A matching quote confirms the wording only. Close with Escape or Close.
-
-Original layout uses the browser PDF viewer. If the browser downloads PDFs or cannot display them inline, choose Highlighted text or Open PDF. DOCX shows extracted paragraphs, including table text, and a download link for original formatting.
-
-Action blueprint jumps to prioritised tasks. Filter by To do, Done or High priority. The supporting document checklist is independent. Download plan creates a UTF-8 text file with progress, deadlines and source references. Keep the exported copy private. Deleting the server document does not remove downloads.
-
-## F6 · Optional browser tests
-
-These tests are separate from the standard F5 setup. From the project root on Windows run
-
-```powershell
+``` powershell
 .\.venv\Scripts\python.exe -m pip install playwright
 .\.venv\Scripts\python.exe -m playwright install chromium
 .\.venv\Scripts\python.exe -m tests.frontend_checks
 ```
 
-After installing Playwright and Chromium you can also select Terminal → Run Task → Run frontend checks. The test starts a temporary server on a free loopback port and simulates Gemini. No key or user documents are needed. CTC_CHROMIUM can point to an existing Chromium executable. Set CTC_SCREENSHOTS to an existing folder to capture synthetic fixtures. Use the backend test task separately.
+Alternatively, select **Terminal → Run Task → Run frontend checks**.
 
-## C2 and C3 · Integrated workflow
+The test starts a temporary server on a free loopback port and simulates
+Gemini. No API key or user documents are needed.
 
-- Launch FastAPI with F5. For local extraction, choose a public PDF or DOCX. When Gemini is unconfigured the upload page explains how to enable it. Preview and deletion remain available.
-- For live analysis, configure the key and model before uploading. Restarting preserves unexpired records when the same database is mounted. Confirm consent on the upload page, review the profile questions and select View my analysis.
-- The browser stores only an opaque file identifier in tab session storage. The backend checks a separate HttpOnly session cookie on each document operation. A refresh can reopen the cached analysis without another Gemini call. Re-enter answers to regenerate results. If tab storage is disabled, keep the page open.
-- If the connection fails during profile submission, retry without retyping the answers. If the file expires, upload it again. Use Manage document → Delete document before replacing it.
-- The optional frontend checks above exercise the real local server and Gemini SDK with simulated provider HTTP responses. No live Gemini quota is used. Run both test tasks after changes to the API or screen flow.
+Optional environment variables:
+
+-   `CTC_CHROMIUM`: path to an existing Chromium executable.
+-   `CTC_SCREENSHOTS`: path to an existing folder where synthetic test
+    screenshots can be saved.
+
+Run both backend and frontend test tasks after changes to the API or
+screen flow.
 
 ### Verify Gemini after upgrading
 
-Keep your existing private .env in the project root. Run
-`python verify_gemini.py` with the project environment. This uses a new synthetic PDF,
-requires explicit YES, and sends one live request with retries disabled. It never
-selects a demo. No key is included in this archive.
+To verify a live Gemini integration, keep the existing private `.env`
+file and run:
 
-Provider failures log only categorical diagnostics and payload byte count.
-AI_SCHEMA and AI_SIZE identify provider rejection patterns. AI_REQUEST covers
-unclassified rejections. AI_VALIDATION means local Draft validation failed after
-a response. AI_BUILD indicates local processing failed. Share only these codes,
-HTTP status and stage when troubleshooting.
-
-The provider schema matches the pre-upgrade Draft exactly. The 100-rule limit
-remains enforced locally. Input uses cleaned numbered sources with a 200,000
-character limit and 2,000,000 byte serialized source limit.
-
-In VS Code use Tasks → Run Task → Verify live Gemini with sample PDF. With consent it checks one synthetic upload, a verified minimum CGPA rule, risk output, two eligibility decisions and action plans. Your private .env must contain GEMINI_API_KEY and GEMINI_MODEL=gemini-3.5-flash-lite or set both as environment variables.
-
-## Login protection
-
-Open Account → Account security to review unusual activity and end unfamiliar sessions. Five failed attempts in ten minutes trigger a 15-minute sign-in lock. Verified accounts get security alerts. Default local development writes private previews to `uploads/mail-preview`. Configure SMTP for delivery. See [security settings and recovery](docs/SECURITY.md).
-
-Before upgrading, stop the previous server and back up the database, private uploads and keys. Keep the same .env, database, upload directory and MFA encryption key. Never overwrite your private data with an empty installation. Start the new server to create the additional tables.
-
-## Trusted devices and sessions
-
-Under Account → Account security, choose **Trust this browser** on a private device. Review last activity, forget a browser, sign out remotely or search the 30-day security audit log and save a page as JSON. A trusted browser still requires normal authentication. Defaults are five sessions, one hour of inactivity and a 12-hour maximum lifetime. See [security guide](docs/SECURITY.md).
-
-## Security monitoring
-
-Register and verify a local account, then use the project terminal to grant administrator access.
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.manage_admin grant YOUR_USERNAME
+``` bash
+python verify_gemini.py
 ```
 
-Enter its verified email when prompted. Sign in again and open /admin.html. The security monitor refreshes every five seconds while visible. Use **Verify audit log** for an immediate integrity check. Keep uploads/.audit-key private and backed up alongside your other private configuration. Read the [deployment checklist](docs/PRODUCTION.md) and [audit guide](docs/AUDIT.md) before upgrading a shared database.
+This command creates a new synthetic PDF, requires explicit `YES`, and
+sends one live request with retries disabled. It never selects a demo
+and does not include an API key in the project archive.
+
+In VS Code, you can also select **Tasks → Run Task → Verify live Gemini
+with sample PDF**.
+
+The private `.env` must contain `GEMINI_API_KEY` and a supported
+`GEMINI_MODEL`. This verification uses a live request and may consume
+provider quota.
+
+------------------------------------------------------------------------
+
+## Running from the Terminal
+
+On Windows, run one command at a time from the project root.
+
+Run tests:
+
+``` powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Start the server:
+
+``` powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Stop any other server using port `8000` before starting the application
+with F5.
+
+If imports fail, rerun the dependency installation task. Open the
+application over HTTP so the JavaScript modules and API share the same
+origin.
+
+Startup and local document extraction do not require an API key. Running
+`python -m backend.main` with the virtual environment uses `APP_HOST`
+and `APP_PORT`. The VS Code F5 configuration pins the requested local
+address.
+
+------------------------------------------------------------------------
+
+## Troubleshooting
+
+  -----------------------------------------------------------------------
+  Issue                               What to check
+  ----------------------------------- -----------------------------------
+  Python launcher is missing          Use `python` instead of `py -3`,
+                                      and verify Python is 3.11 or later.
+
+  Imports fail                        Re-run dependency installation from
+                                      the extracted project root.
+
+  Port 8000 is already in use         Stop the other server before
+                                      launching with F5.
+
+  Verification email is not delivered With blank `SMTP_HOST`, check the
+                                      newest file in
+                                      `uploads/mail-preview`; configure
+                                      SMTP for delivery.
+
+  Gemini analysis is unavailable      Check the API key, model name,
+                                      provider availability, quota,
+                                      network connection, and consent.
+
+  A document cannot be extracted      Check whether it is encrypted,
+                                      contains readable text, or needs
+                                      OCR. Review extraction warnings.
+
+  OCR is not working                  Confirm Tesseract is installed,
+                                      `eng` is available, and
+                                      `TESSERACT_CMD` points to the
+                                      actual executable if needed.
+
+  Analysis returns HTTP 503           This can indicate missing settings,
+                                      an unavailable model, quota,
+                                      timeout, or invalid model output.
+
+  Analysis returns HTTP 409           Analysis may be pending or a
+                                      required step may not have been
+                                      completed.
+
+  A document has expired              Upload it again. Local documents
+                                      expire after 60 minutes.
+
+  Profile submission loses connection Retry without retyping the answers.
+
+  Refresh does not restore the        Keep the same tab open and ensure
+  workflow                            tab session storage is enabled.
+  -----------------------------------------------------------------------
+
+For provider troubleshooting, share only the diagnostic code, HTTP
+status, and processing stage. Do not share document text, API keys, or
+private payloads.
+
+Provider diagnostic codes:
+
+-   `AI_SCHEMA` and `AI_SIZE`: provider rejection patterns.
+-   `AI_REQUEST`: unclassified provider rejection.
+-   `AI_VALIDATION`: local Draft validation failed after a response.
+-   `AI_BUILD`: local processing failed.
+
+The provider schema matches the pre-upgrade Draft. The 100-rule limit
+remains enforced locally. Input uses cleaned numbered sources with a
+200,000-character limit and a 2,000,000-byte serialized source limit.
+
+------------------------------------------------------------------------
+
+## Production Deployment
+
+For public deployment, follow [docs/PRODUCTION.md](docs/PRODUCTION.md).
+
+Production requires:
+
+-   HTTPS
+-   A shared PostgreSQL database
+-   Gemini credentials for live analysis
+-   A shared `MFA_KEY`
+-   Enrolled administrators
+-   Private, backed-up database, upload, and security-key storage
+
+Keep `APP_ENV=development` for local F5 use. Before upgrading:
+
+1.  Stop the previous server.
+2.  Back up the database, private uploads, `.env`, and keys.
+3.  Preserve the same database, upload directory, and MFA encryption
+    key.
+4.  Do not overwrite private data with an empty installation.
+5.  Start the new server so it can create additional tables.
+
+See the release guide for Docker, Render, credentials, limits, and
+rollback procedures.
+
+------------------------------------------------------------------------
+
+## Project Documentation
+
+Additional documentation is available in the `docs/` directory:
+
+  ----------------------------------------------------------------------------
+  Document                                 Description
+  ---------------------------------------- -----------------------------------
+  [Project                                 Project purpose and overview
+  overview](docs/PROJECT_OVERVIEW.md)      
+
+  [API design](docs/API_DESIGN.md)         API contracts and workflow examples
+
+  [Architecture](docs/ARCHITECTURE.md)     Application architecture
+
+  [UI design                               Interface design and components
+  system](docs/UI_DESIGN_SYSTEM.md)        
+
+  [Development                             Development plan
+  plan](docs/DEVELOPMENT_PLAN.md)          
+
+  [Test results](docs/TEST_RESULTS.md)     Testing information
+
+  [Contributions](docs/CONTRIBUTIONS.md)   Contribution guidance
+
+  [AI disclosure](docs/AI_DISCLOSURE.md)   AI-related disclosures
+
+  [Email setup](docs/EMAIL.md)             Email configuration and account
+                                           migration
+
+  [Security](docs/SECURITY.md)             Account security and recovery
+
+  [Administrator guide](docs/ADMIN.md)     Administrator operations
+
+  [Audit guide](docs/AUDIT.md)             Audit log information
+
+  [Production guide](docs/PRODUCTION.md)   Deployment and release guidance
+
+  [OpenAPI                                 API specification
+  specification](docs/openapi.json)        
+  ----------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## Important Limitations and Disclosures
+
+-   Live Gemini analysis sends extracted document text to Google after
+    the user provides consent. Review provider terms and only submit
+    documents you are permitted to share.
+-   AI-generated summaries and interpretations may be incomplete or
+    incorrect. Always verify requirements, quotations, dates, amounts,
+    and conditions against the original notice and the issuing
+    organisation.
+-   A text match confirms wording, not the correctness of an AI
+    interpretation.
+-   English cue matching can miss unusual phrases, wrapped lines, or
+    conditions elsewhere in a document.
+-   Times of day and time zones are not interpreted.
+-   A generated eligibility result is not an official decision.
+-   OCR can make mistakes. Check extracted text against the original,
+    especially names, dates, and amounts.
+-   Downloaded reports and action plans may contain personal
+    information. Store them privately.
+-   Deleting a local document cannot remove information already
+    processed by an external AI provider.
+
+------------------------------------------------------------------------
+
+**ChaosToClarity --- From Information Overload to Informed Decisions.**
